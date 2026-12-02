@@ -1,3 +1,71 @@
+## 2.20.0 — 2026-12-02
+
+**PureV52 / V53 / V54: the dominance split, the Vesta forge doors, and the three DSA previews
+that were missing. Surface `4ca864cf01aa7805` -> `f87e2e2cf0cace09`. 463 entrypoints (unchanged),
+473 -> 476 previews, 460 -> 463 paired.**
+
+### One entrypoint changed shape, and it is BREAKING for callers of that key
+
+| key | was | now |
+|---|---|---|
+| `TS02-C3.AQP-FVT\|C_AddRewardLink` | `patron, executor, fvt-id, reward-dptf-id, segmentation, multiplet-family-id` | `patron, executor, fvt-id, reward-dptf-id**s**, segmentation, multiplet-family-id, **dominance-split**` |
+
+Two changes in one signature, and the first is the dangerous one. `reward-dptf-id` became
+`reward-dptf-id**s**` and its type went `string` -> `[string]`: a lane may now arm several reward
+tokens at once. A caller passing the old scalar under the old name supplies an argument the
+registry no longer has, and `buildCall` refuses it — which is the correct failure, loudly, rather
+than a string silently landing where a list belongs.
+
+`dominance-split` is new and required. It is the flag that makes a lane pay Raw below the
+staker's Dominance Point and Condensed above it instead of one token throughout.
+
+**Why this is a MINOR and not a MAJOR.** This package ships DATA plus `buildCall`, which
+validates by name at runtime; it does not generate per-entrypoint TypeScript signatures, so no
+consumer's build breaks on this. The per-round minor is the convention every release since 2.11.0
+has followed. The breakage is real but it is a runtime refusal at one key, and `buildCall`'s error
+names the parameter — contrast `@ouronet/ouronet-core` 5.0.0, which WAS a major because six
+typed builders gained a required argument.
+
+### The unpreviewable list is EMPTY for the first time since 2.14.0
+
+`INFO_AQP-DSA|IssueAgency`, `|ReopenAgency` and `|CloseAgency` are on chain, so the three
+PureV38 entrypoints that shipped ahead of their readers finally pair. Previews 473 -> 476 and
+those three are the entire difference; no entrypoint was added.
+
+**It emptied once before and the prediction was wrong, which is why this was checked rather than
+assumed.** 2.16.0's comment said the Unity wrap pair would leave the list when V32 shipped their
+readers. V32 shipped them and the pair still did not pair — the `LQD` -> `LIQUID` category rename
+needed a `PREVIEW_ALIAS` entry in `_registry.py` and theirs was never written. For a whole round
+the test reported the pair correctly and for the wrong reason, because it watches the SYMPTOM (an
+entrypoint with no preview) and cannot tell "the chain has no reader" from "the generator cannot
+see the reader the chain has". This time all 463 entrypoints were confirmed to resolve a preview
+from the regenerated snapshot before the exemption was deleted.
+
+`KNOWN_UNPREVIEWABLE` is now `[]` rather than a relaxed "some may lack one". An empty exact list
+is the strongest form of the assertion, and the next entrypoint to arrive ahead of its reader has
+to announce itself.
+
+### Seven previews moved interface version, with identical shapes
+
+`AcquisitionSchemasV9` -> `V10` on the `VCT|Vacate*` object types carried by the six
+`INFO_AQP-POOL|Batch*` readers and `|FullVacate`. The parameter NAMES and the object FIELDS are
+unchanged, so nothing a JavaScript caller passes is affected; it is the interface cascade the
+deploy performed, recorded because a type string that changes without a shape change is exactly
+the kind of diff a reader should be able to dismiss quickly rather than investigate.
+
+### Figures corrected, and one that was NOT a figure
+
+README: previews 473 -> 476, surface hash, and the ghost-slot totals 2,360 -> 2,361 slots across
+293 -> 294 distinct names. TOOLTIP-CANON: 440 of 460 -> **443 of 463** diverging previews, `same`
+still 20 — the three new pairs diverge like almost every other one, which is the canon's point.
+
+**The README's "440 `patron` slots" is a DIFFERENT 440 and was nearly corrupted by this release.**
+It counts entrypoints taking a `patron`, not diverging previews, and the two were equal by
+coincidence. A find-and-replace of 440 -> 443 would have written a false number into the sentence
+that justifies the ghost layer. Measured instead: it is **456**, and it had been stale for several
+rounds on its own account. Both numbers are now right and they are no longer the same number, so
+the coincidence cannot recur.
+
 ## 2.19.0 — 2026-11-26
 
 **PureV45: the pending queue gets its two exits. Surface `7076b863137453cc` ->

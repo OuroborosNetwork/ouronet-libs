@@ -208,14 +208,25 @@ describe("previews", () => {
   // pair correctly and for the wrong reason, and the exemption that excused them said "remove
   // once V32 is SENT" -- so the waiver and the real gap covered for each other.
   //
-  // 2.16.0's three are PureV38's, and they are the first case: the readers do not exist yet.
-  // Each is registered in `PREVIEW_EXEMPT` with what it would take.
-  const KNOWN_UNPREVIEWABLE = [
-    "TS02-C3.AQP-DSA|CC_IssueAgency",
-    "TS02-C3.AQP-DSA|CC_ReopenAgency",
-    "TS02-C3.AQP-DSA|C_CloseAgency",
-  ];
-  it("every entrypoint has one, except the three PureV38 shipped ahead of their readers", () => {
+  // 2.16.0's three were PureV38's, and they were the first case: the readers did not exist yet.
+  //
+  // THE LIST IS EMPTY AGAIN AS OF 2.20.0, and this time for the reason the comment above
+  // originally predicted: `INFO_AQP-DSA|IssueAgency`, `|ReopenAgency` and `|CloseAgency` are now
+  // ON CHAIN and the generator pairs them. Previews 473 -> 476, and those three are the whole
+  // difference.
+  //
+  // WHY THAT IS WORTH A SENTENCE RATHER THAN A SILENT DELETION. The last time this list was
+  // expected to empty it did not, because the readers existed and the generator could not SEE
+  // them -- a missing `PREVIEW_ALIAS` entry -- so the waiver and the real gap covered for each
+  // other for a whole round. The distinction between "the chain has no reader" and "the
+  // generator cannot see the reader the chain has" is invisible to this test, which is why
+  // emptying it was checked against the registry rather than assumed: all 463 entrypoints now
+  // resolve a preview, so there is nothing left to exempt.
+  //
+  // IT STAYS AN EXACT LIST, not a relaxed "some may lack one". An empty array is the strongest
+  // form of this assertion and the next unpreviewable entrypoint has to announce itself.
+  const KNOWN_UNPREVIEWABLE: string[] = [];
+  it("every entrypoint has one -- the three PureV38 exemptions ended in 2.20.0", () => {
     const without = entrypointKeys().filter(k => !getEntrypoint(k).preview);
     expect(without.sort()).toEqual(KNOWN_UNPREVIEWABLE);
   });

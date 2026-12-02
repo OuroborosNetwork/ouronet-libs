@@ -17,7 +17,7 @@ buildCall("TS01-C1.DPTF|C_Transfer", {
 Note `1` became `1.0`. Pact's decimal lexer rejects a bare integer in a decimal slot, and that
 is the least interesting thing this package stops you getting wrong.
 
-**This build:** 463 entrypoints, 473 previews, surface `4ca864cf01aa7805`, generated against mainnet.
+**This build:** 463 entrypoints, 476 previews, surface `f87e2e2cf0cace09`, generated against mainnet.
 **Three of the 456 carry no cost preview** — `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and
 `CC_ReopenAgency`, shipped by PureV38 ahead of their `INFO_` readers. Check `.preview` before
 calling it; see the 2.16.0 CHANGELOG. (The two UNITY wraps were on this list until 2.16.0 and
@@ -182,9 +182,9 @@ Regenerate upstream with `python3 REPL/tools/_registry.py --probe`, then `npm ru
 ## Ghost values
 
 Every parameter has a worked example. They are keyed by **parameter name**, then by type, then
-derived from the contract's own `defschema` — 463 entrypoints share 2,360 slots but only 293
+derived from the contract's own `defschema` — 463 entrypoints share 2,361 slots but only 294
 distinct names, and four of those cover half of them. Authoring per entrypoint would mean
-writing the same account into 440 `patron` slots by hand.
+writing the same account into 456 `patron` slots by hand.
 
 Every id was read from **mainnet**, so the *shape* is real: you can see that a swpair is a
 four-segment pipe-joined string and an account is a glyph string, not a `k:` address.
@@ -232,7 +232,7 @@ usage is **restricted** carry a `use` block, keyed by parameter name:
 | `display` | render *this string* instead of the value |
 
 **Both flags default to `true`, and the block appears only when something is restricted** — 6 of
-463 entrypoints today, every one of them guard-taking. A `use` block on all 2,360 slots would be
+463 entrypoints today, every one of them guard-taking. A `use` block on all 2,361 slots would be
 noise consumers learn to skip, and the one entry that matters would be invisible inside it.
 
 The case that forced the split is `guard`. A guard **cannot be prefilled** — nobody may hand a

@@ -207,7 +207,7 @@ describe("TOOLTIP-CANON.md quotes figures that are still true", () => {
   // figure in it is worse than one in a changelog, because it is quoted onward.
   const CANON = readFileSync(join(__dirname, "..", "TOOLTIP-CANON.md"), "utf8");
 
-  it("440 of 460 previews diverge, only 20 match", () => {
+  it("443 of 463 previews diverge, only 20 match", () => {
     let same = 0, diff = 0;
     for (const k of entrypointKeys()) {
       const ep = getEntrypoint(k);
@@ -217,9 +217,11 @@ describe("TOOLTIP-CANON.md quotes figures that are still true", () => {
       const b = pv.params.map((p) => p.name).join(",");
       a === b ? same++ : diff++;
     }
-    expect(diff).toBe(440);
+    // 440 -> 443 with the three DSA previews that landed in 2.20.0. `same` did not move: the
+    // new pairs diverge like almost every other one, which is the canon's whole point.
+    expect(diff).toBe(443);
     expect(same).toBe(20);
-    expect(CANON).toContain("440 of the 460");
+    expect(CANON).toContain("443 of the 463");
     expect(CANON).toContain("Only 20");
   });
 
