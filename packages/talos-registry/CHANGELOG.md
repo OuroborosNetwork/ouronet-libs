@@ -1,3 +1,50 @@
+## 2.21.0 — 2026-12-03
+
+**PureV57: the `AddRewardLink` cost preview catches up with the entrypoint it prices. Surface
+`f87e2e2cf0cace09` -> `82e32361b330202c`. 463 entrypoints (unchanged), 476 previews (unchanged),
+463 paired (unchanged).**
+
+### The preview that could not price the thing the round existed to add
+
+2.20.0's own entry recorded that `TS02-C3.AQP-FVT|C_AddRewardLink` changed shape with V52 —
+`reward-dptf-id` became `reward-dptf-id**s**` and a required `dominance-split` was added. What
+it did not record, because nothing had found it yet, is that **the `INFO_` reader that prices
+that entrypoint did not change with it**:
+
+| key | was | now |
+|---|---|---|
+| `AQP-INFO.INFO_AQP-FVT\|AddRewardLink` | `patron, fvt-id, reward-dptf-id, segmentation, multiplet-family-id` | `patron, fvt-id, reward-dptf-id**s**, segmentation, multiplet-family-id, **dominance-split**` |
+
+So from V52 until now **a DOMINANCE-SPLIT LANE COULD NOT BE PRICED AT ALL** — the preview had no
+`dominance-split` to pass and no way to carry three tokens — and the single-token lane it *could*
+describe, it described through a parameter name the entrypoint had not had for five rounds.
+
+### Why five rounds went over the top of it
+
+Nothing in the Pact tree compares an `INFO_` reader to the `C_` it prices, and the preview is
+called by clients over the API rather than from inside the tree, so no Pact caller could
+disagree with it either. The tree compiled, the repo's gate passed, and V52 through V56 all
+deployed.
+
+It surfaced **here**, in a consumer: OuronetUI's `preview-resolves.test.ts` asks whether every
+execution spec can price itself and got `Preview AQP-INFO.INFO_AQP-FVT|AddRewardLink is missing:
+reward-dptf-id` — a parameter the execution no longer has for the preview to be mapped onto.
+That is the pairing in this package earning its keep: the drift was invisible on the producing
+side and loud on the consuming one.
+
+### Not breaking for this package's API, breaking for one preview call
+
+No exported signature changes and no entrypoint moves. A consumer that builds
+`AQP-INFO.INFO_AQP-FVT|AddRewardLink` must now supply `reward-dptf-ids` as a **list** and a
+`dominance-split` **bool**, matching the execution key it mirrors — which is the shape such a
+consumer was already passing to the execution.
+
+**No price moves.** The cost is flat on chain (`UC_IgnisPrice "add-reward-link"`) and never read
+the token or scaled with how many there were.
+
+Generated with `_registry.py --probe`, which reads the **chain**: 463 paired, 463 with ghost
+values, 0 repo-only, **0 deployed/repo divergences**. 628 tests pass.
+
 ## 2.20.0 — 2026-12-02
 
 **PureV52 / V53 / V54: the dominance split, the Vesta forge doors, and the three DSA previews
