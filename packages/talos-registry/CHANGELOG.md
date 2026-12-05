@@ -1,3 +1,92 @@
+## 2.24.0 — 2026-12-05
+
+**PureV63: register an LP to the farm, and the agency's admin name and slots. Surface
+`82e32361b330202c` -> `daca8ade60a389ea`. 463 -> 466 entrypoints, 476 -> 478 previews.**
+
+### The three new entrypoints
+
+- `TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate` — issues a score directly from a farm
+  template's latched exemplar, which is what "register an LP to the farm" needed. The boost
+  shape is DERIVED LIVE off the already-existing `FVT|FarmTemplate.exemplar-id` rather than
+  stored: an earlier cut added a `FVT|T|FarmTemplateBoost` table for it and the owner removed
+  it -- *"we dont need a new table for this, we just need a function to read the latched score
+  and its properties"*. One new field on the FVT properties, no new table.
+- `TS02-C3.AQP-DSA|C_SetAgencyAdminName` — the agency cover name.
+- `TS02-C3.AQP-DSA|C_SetAgencySlots` — the agency's capture-slot count.
+
+### The two new previews, and the one that is missing
+
+`AQP-INFO.INFO_AQP-DSA|SetAgencyAdminName` and `INFO_AQP-DSA|SetAgencySlots` ship with their
+entrypoints. `INFO_AQP-FVT|IssueScoreFromLatchedTemplate` DOES NOT EXIST YET and is carried in
+`PREVIEW_EXEMPT` as an acknowledged debt, so consumers pricing that op have no preview to read
+and must not assume one. It is named here rather than left to be discovered from a 404, because
+a missing preview is indistinguishable from a wrong one at the call site.
+
+### Not in this release
+
+The PureV65 round -- zero comments and zero dot calls, 19 interface bumps -- changes NO client
+entrypoint. It rewrites call syntax and module-internal readers, so the registry surface is
+untouched by it and this version remains correct across that deploy. The surface hash will move
+again only when `_registrylive.py --record` re-probes the chain afterwards.
+
+## 2.23.0 — 2026-12-04
+
+**PureV62: the windowed eviction reader, and the OURO emission unstuck. Surface
+`1d729b01b31ee769` -> `8358bc2ddc390f38`. 465 entrypoints and 478 previews — BOTH UNCHANGED.**
+
+### Why the counts did not move
+
+V62 adds three READERS (`UC_EvictSlots`, `URHC_EvictCandidateCount`, `URHC_EvictPage`) and no
+Talos client entrypoint, so the registry's surface hash changes while its shape does not. That
+is the normal case for a read-side round and is worth stating, because a reviewer who only
+checks the totals would conclude nothing shipped.
+
+`AcquisitionRewardEvictionV3 -> V4`.
+
+### The emission half
+
+`DSP::UDC_EmissionLegs` built its five inject targets by calling `U|DALOS::UDC_Makeid` on the
+vault NAMES — an id GENERATOR used as a RESOLVER. makeid returns
+`<name>-<12 chars of the CURRENT block's prev-hash>`, so the legs pointed at vaults that do not
+exist and every fire of `AA_OuroMinterStageTwoFullFlow` died on `"Reward link row must exist"`.
+No OURO had ever been distributed. The five ids are now one `DH|FVT-*` constant block, which
+also replaced the duplicate `IGNIS-DIST|*` and `VESTA-MINT|*` copies of the same strings.
+
+## 2.22.0 — 2026-12-04
+
+**PureV60: delegated agencies gain an administrative overlay. Surface `82e32361b330202c` ->
+`1d729b01b31ee769`. 463 -> 465 entrypoints, 476 -> 478 previews, 465 paired.**
+
+### What is new
+
+Two entrypoints and the two previews that price them, both writing the same new
+`DSA|T|AgencyAdmin` row and differing only in **who may call them**:
+
+| entrypoint | caller | writes |
+|---|---|---|
+| `TS02-C3.AQP-DSA\|C_SetAgencyAdminName` | the **VAULT OWNER** | `admin-name` — the vault's display override for an agency |
+| `TS02-C3.AQP-DSA\|C_SetAgencySlots` | the **AGENCY OPERATOR** | `slot-limit`, `topup-pct` — the admission cap |
+
+They share ONE price (`GAS|SET-AGENCY-ADMIN`, deter `set-agency-admin`): the same `write` of five
+small fields. Two deter keys would be two prices to keep in step for one operation.
+
+`AQP-DSA` moved `DsaV8 -> DsaV9`, `TS02-C3` moved `TalosStageTwo_ClientThreeV16 -> V17`, and
+`AQP-BOOT` moved `AcquisitionPoolBootV3 -> V4` (its Step 14 dropped from eight parameters to five
+and now composes `CC_IssueAgency` instead of hand-rolling an agency).
+
+### The divergence count moved the way it always does
+
+`443 -> 445` previews taking a different parameter list from their entrypoint; **`same` stayed at
+20 for the third round running.** Both new pairs diverge, which is Rule 2's whole point — the
+arguments belong to the execution, the cost belongs to the preview. The README and
+`TOOLTIP-CANON.md` figures are regenerated rather than re-asserted; the suite fails on drift.
+
+### Consumers
+
+OuronetUI pins this package by VERSION, not by path, so the two new entrypoints are invisible to
+it until this is published and the dep raised. `check-chain-symbols.py` validates UI call sites
+against the CHAIN, which now carries both — so the UI can wire them as soon as the dep moves.
+
 ## 2.21.0 — 2026-12-03
 
 **PureV57: the `AddRewardLink` cost preview catches up with the entrypoint it prices. Surface

@@ -55,10 +55,10 @@ teaches a call shape that will not work.
 
 ## Rule 2 — the arguments belong to the execution, the cost belongs to the preview
 
-**443 of the 463 entrypoints that HAVE a preview take a different parameter list from their own.** Only 20
+**445 of the 465 entrypoints that HAVE a preview take a different parameter list from their own.** Only 20
 match. Different names, different order, different arity.
 
-AS OF 2.20.0 THAT IS EVERY ENTRYPOINT: all 463 pair, so nothing sits outside the counts. This
+AS OF 2.20.0 THAT IS EVERY ENTRYPOINT: all 465 pair, so nothing sits outside the counts. This
 paragraph used to exempt two — `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity`, from 2.15.0 — and then
 three DSA agency calls shipped ahead of their `INFO_` readers. The readers are now on chain and
 the generator pairs them, which is why previews moved 473 -> 476 while entrypoints did not move
