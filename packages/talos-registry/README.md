@@ -17,7 +17,7 @@ buildCall("TS01-C1.DPTF|C_Transfer", {
 Note `1` became `1.0`. Pact's decimal lexer rejects a bare integer in a decimal slot, and that
 is the least interesting thing this package stops you getting wrong.
 
-**This build:** 466 entrypoints, 478 previews, surface `7d4a48716acffa92`, generated against mainnet.
+**This build:** 466 entrypoints, 478 previews, surface `660967925f5cb41c`, generated against mainnet.
 **Three of the 456 carry no cost preview** — `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and
 `CC_ReopenAgency`, shipped by PureV38 ahead of their `INFO_` readers. Check `.preview` before
 calling it; see the 2.16.0 CHANGELOG. (The two UNITY wraps were on this list until 2.16.0 and

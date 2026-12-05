@@ -1,3 +1,42 @@
+## 2.26.0 — 2026-12-05
+
+**A REGRESSION FIX, and it was mine. `externalCaps` was silently lost for TWO of the four
+launchpad purchases in 2.25.0. Surface `7d4a48716acffa92` -> `660967925f5cb41c`.**
+
+### What broke, and what it would have cost
+
+`SNAKES|C_Acquire` and `KPAY|C_BuyStoicPay` shipped in 2.25.0 with **no `externalCaps` block**.
+A consumer reading that registry would not know to call the capability reader, would attach no
+`coin.TRANSFER` legs, and the purchase would be **unfundable** -- the exact failure the
+Integration chapter devotes a section to. `SPARK` and `CUSTODIANS` were unaffected, which is
+what made it look like data rather than a bug.
+
+### Root cause: a generator that read DOCUMENTATION
+
+`_registry.py`'s `caps_reads()` decided whether a `[string]`-returning reader was a capability
+formula by looking, within **700 characters**, for `coin.TRANSFER` or a match of
+`/cap(abilit(y|ies))?/`. Both halves were unsound against DEPLOYED source:
+
+- `coin.TRANSFER` occurs **zero** times in any live module -- the strings are composed, never
+  written -- so that branch only ever matched a repo `@doc`.
+- the regex's group is OPTIONAL, so it matched the bare substring `cap`. `DEMIPAD-SPARK` passed
+  because its NEXT FUNCTION is named `CAP_Acquire`; `DEMIPAD-SNAKES` has `UEV_AcquisitionNonce`
+  in between, pushing `CAP_Acquire` past 700.
+
+So detection rested on a neighbouring function's name and on comment prose. PureV65 began
+stripping every comment at deploy-emit, the prose went, and two of four fell off a cliff nobody
+knew was there. The contracts did not change.
+
+### The fix
+
+The test is now STRUCTURAL: a capability formula is a `URC_`/`URCi_` returning `[string]` whose
+own BALANCED BODY either names `coin.TRANSFER` or delegates by modref to a function of the SAME
+NAME on another module -- the shape of all four citizen wrappers onto the sovereign launchpad's
+formula. A byte window is replaced by the form's real extent, so a neighbour cannot vote.
+Verified: all four restored, with `computedBy` identical to pre-V65.
+
+**If you shipped 2.25.0, upgrade.** 2.24.0 and earlier are unaffected.
+
 ## 2.25.0 — 2026-12-05
 
 **PureV65 SHIPPED. Surface `daca8ade60a389ea` -> `7d4a48716acffa92`. Every count UNCHANGED:
