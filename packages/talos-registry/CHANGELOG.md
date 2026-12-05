@@ -1,3 +1,35 @@
+## 2.25.0 — 2026-12-05
+
+**PureV65 SHIPPED. Surface `daca8ade60a389ea` -> `7d4a48716acffa92`. Every count UNCHANGED:
+466 entrypoints, 478 previews, 2,376 ghost slots, 298 distinct names, 436 direct.**
+
+### A provenance release, and that is the whole point
+
+V65 added no entrypoint and changed no signature. It converted **534 cross-module dot calls to
+dynamic module references** (`_dotpin.py` now reports zero and fails on any), deleted **47 dead
+pass-through facades** from `05_FVT.pact`, bumped **19 interfaces**, and began stripping `@doc`
+at deploy-emit time alongside `;;`. The surface hash still moves, because it is derived from the
+MODULE HASHES, and all 67 shipped modules have new ones.
+
+So a consumer on 2.24.0 is not wrong about any signature -- it is wrong about *which build* it
+validated against, which is exactly what `surfaceHash` exists to say. `_uiregistry.py` walks the
+chain of custody to the browser's own copy, because `_pkgsync.py` compares two artefacts that
+can be perfectly consistent with each other at a stale surface.
+
+### Why it matters that nothing else moved
+
+A dot call and a modref are the same call at the same arity -- the difference is WHEN Pact
+resolves it. A dot call resolves at the CALLER's deploy and copies the callee's dependency
+closure, hash included, into the caller; `::` resolves at runtime. That is why 534 conversions
+changed no signature, and also why the old spelling took mainnet down on 2026-12-05: PureV64
+shipped `04_RPS.pact` alone and the seven modules that dot-called it kept executing pinned
+copies, aborting with `hash not blessed` on staking and all thirteen evictor steps.
+
+### Still exempt
+
+`TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate` still has no `INFO_` reader -- unchanged from
+2.24.0, still the only entry in `KNOWN_UNPREVIEWABLE`, still a Pact-side debt.
+
 ## 2.24.0 — 2026-12-05
 
 **PureV63: register an LP to the farm, and the agency's admin name and slots. Surface
