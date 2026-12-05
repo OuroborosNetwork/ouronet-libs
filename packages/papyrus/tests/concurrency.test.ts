@@ -96,7 +96,17 @@ describe("the registry's partitions, classified", () => {
     // `Object.keys(entrypoints).length` and the entries with `execution.partition`. The second
     // number moving is the interesting one; it means a new entrypoint is PARTITIONED and the
     // concurrency mapping below needs a real decision, not a new total.
-    expect(Object.keys(ENTRYPOINTS).length).toBe(463);
+    //
+    // WAS 463/34 AT 2.21.0. PureV63 added THREE -- `AQP-FVT|C_IssueScoreFromLatchedTemplate`
+    // (register an LP to the farm) and the two agency setters, `AQP-DSA|C_SetAgencyAdminName`
+    // and `C_SetAgencySlots`. MEASURED, not assumed: all three report
+    // `execution.mode: "direct"` with no partition block, so `withPartition` stays at 34 and
+    // the mapping below needs no new entry. Only the total moves -- which the note above calls
+    // the uninteresting half, and it is.
+    //
+    // PureV65 (zero comments, zero dot calls, 19 interface bumps) adds NO entrypoint at all, so
+    // neither number moves across that deploy.
+    expect(Object.keys(ENTRYPOINTS).length).toBe(466);
     expect(withPartition.length).toBe(34);
   });
 

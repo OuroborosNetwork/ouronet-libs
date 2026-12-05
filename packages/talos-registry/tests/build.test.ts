@@ -225,8 +225,20 @@ describe("previews", () => {
   //
   // IT STAYS AN EXACT LIST, not a relaxed "some may lack one". An empty array is the strongest
   // form of this assertion and the next unpreviewable entrypoint has to announce itself.
-  const KNOWN_UNPREVIEWABLE: string[] = [];
-  it("every entrypoint has one -- the three PureV38 exemptions ended in 2.20.0", () => {
+  //
+  // ANNOUNCED 2.24.0 (PureV63). One entrypoint ships ahead of its `INFO_` reader again:
+  // `AQP-FVT|C_IssueScoreFromLatchedTemplate`, the "register an LP to the farm" op.
+  // `INFO_AQP-FVT|IssueScoreFromLatchedTemplate` DOES NOT EXIST in `09_AQP-INFO.pact` and is
+  // carried upstream in `PREVIEW_EXEMPT` as an acknowledged debt. It is listed here rather than
+  // the assertion being relaxed, exactly as the note above requires -- a consumer pricing this
+  // op has nothing to read and must check `.preview` first.
+  //
+  // THIS LIST MUST GO BACK TO EMPTY. The fix is a Pact change (write the reader, pair it), not
+  // an entry here; the entry only stops the debt being silent in the meantime.
+  const KNOWN_UNPREVIEWABLE: string[] = [
+    "TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate",
+  ];
+  it("every entrypoint has one -- PureV63's IssueScoreFromLatchedTemplate is the only exemption", () => {
     const without = entrypointKeys().filter(k => !getEntrypoint(k).preview);
     expect(without.sort()).toEqual(KNOWN_UNPREVIEWABLE);
   });
