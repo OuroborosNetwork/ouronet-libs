@@ -4,6 +4,31 @@ All notable changes to `@ouronet/ouronet-core`.
 
 This package is the historical continuation of `@ouronet/ouronet-core` v0.x–v3.3.8. v4.0.0 split it into a two-package npm workspace under `StoaChain/stoa-js` — chain-generic infrastructure moved out into [`@stoachain/stoa-core`](https://www.npmjs.com/package/@stoachain/stoa-core), this package retained the Ouronet-specific business logic. The `4.0.0` heading below is the first release after the split.
 
+## 5.4.2 — 2026-12-19
+
+**PATCH — the SAME escaping gap found at 5.4.1, left open at the other two interpolation points
+in the same file; found during the terminal adversarial re-review of the composite-guard feature,
+three days after 5.4.1 shipped.**
+
+`guardFunctions.ts` fixed `describeKeyset`'s `keysetName`, `mode: "existing"`'s `keysetRef`, and
+`buildCompositeGuard`'s `member.ref` at 5.4.1 — but `getRotateGuardInfo`'s read and `rotateGuard`'s
+own transaction builder still interpolated `patron`/`account`/`patronAddress`/`accountAddress`
+into Pact code via raw, unescaped template literals: `` `(...DALOS|C_RotateGuard "${patronAddress}"
+"${accountAddress}" ...)` ``. An Ouronet account/patron address is chain-adjacent, user-supplied
+data, not a literal this package controls — `codex-ouronet`'s own address validator
+(`ouronetAddress.ts`) explicitly declines to restrict the address body's character set beyond
+rejecting whitespace, so the same injection class applies here as it did to keyset names. Proven
+exploitable with the same repro used for 5.4.1: a crafted `accountAddress`/`patronAddress`
+produced a submitted command containing a second, fully-formed `coin.transfer` form alongside the
+intended `C_RotateGuard` call — and this time inside the function that builds the actual SIGNED
+transaction, not only a local read.
+
+Fixed by applying the existing `pactStr()` helper (introduced at 5.4.1) to both remaining
+interpolation sites — no new escaping logic, just closing the scope gap. Two new regression specs
+in `tests/v5-4-0-composite-rotate-guard.test.ts` lock this (red against pre-fix source, green
+after). **962 specs pass** (was 960 in 5.4.1; +2 for this patch). Non-breaking — no exported
+signature changed.
+
 ## 5.4.1 — 2026-12-19
 
 **PATCH — `rotateGuard`'s keyset-ref/keyset-name interpolation points had no Pact-string escaping;

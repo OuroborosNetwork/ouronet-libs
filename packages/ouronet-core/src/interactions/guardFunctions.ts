@@ -83,7 +83,7 @@ export async function getRotateGuardInfo(
   account: string
 ): Promise<any | null> {
   try {
-    const pactCode = `(${KADENA_NAMESPACE}.INFO-ZERO.DALOS-INFO|URC_RotateGuard "${patron}" "${account}")`;
+    const pactCode = `(${KADENA_NAMESPACE}.INFO-ZERO.DALOS-INFO|URC_RotateGuard ${pactStr(patron)} ${pactStr(account)})`;
     const response = await pactRead(pactCode, { tier: "T7" });
 
     if (response?.result?.status === "success") {
@@ -201,7 +201,7 @@ export async function rotateGuard(params: RotateGuardParams) {
 
   const buildTransaction = (gasLimitOverride?: number) => {
     let builder = Pact.builder.execution(
-      `(${KADENA_NAMESPACE}.TS01-C1.DALOS|C_RotateGuard "${patronAddress}" "${accountAddress}" ${guardExpr} ${safe})`
+      `(${KADENA_NAMESPACE}.TS01-C1.DALOS|C_RotateGuard ${pactStr(patronAddress)} ${pactStr(accountAddress)} ${guardExpr} ${safe})`
     );
 
     // Add keyset data for "define" mode

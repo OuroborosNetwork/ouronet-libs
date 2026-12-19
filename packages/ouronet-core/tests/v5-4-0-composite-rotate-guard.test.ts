@@ -238,3 +238,39 @@ describe("v5.4.0 — Pact-string escaping for interpolated keyset-ref/keyset-nam
     expect(submittedCmd!.code).not.toContain('coin.transfer "a" "b" 1.0)');
   });
 });
+
+/**
+ * v5.4.2 — the SAME escaping gap found at v5.4.1 (member.ref/keysetRef/keysetName), left open at
+ * the other two places this file interpolates a value straight into a Pact code string:
+ * `patronAddress`/`accountAddress`, in both `getRotateGuardInfo`'s read and `rotateGuard`'s own
+ * SIGNED `DALOS|C_RotateGuard` transaction builder. Found during the terminal adversarial
+ * re-review of the composite-guard feature, three days after 5.4.1 shipped. An account/patron
+ * address is chain-adjacent, user-supplied data (not a literal this package controls), so the
+ * same injection class applies: an unescaped `"` terminates the string literal early and splices
+ * whatever follows as live code into the real, multi-party-signed transaction.
+ */
+describe("v5.4.2 — Pact-string escaping for interpolated patron/account address values", () => {
+  it("escapes a double-quote in accountAddress, never breaking out of the signed transaction's Pact string literal", async () => {
+    await rotateGuard(
+      baseParams({
+        accountAddress: 'Ѻ.evil") (coin.transfer "a" "b" 999.0) ("Ѻ.x',
+        mode: "existing",
+        keysetRef: "ouronet-ns.dh_master-keyset",
+      }) as RotateGuardParams,
+    );
+    expect(submittedCmd!.code).toContain('\\"');
+    expect(submittedCmd!.code).not.toContain('coin.transfer "a" "b" 999.0)');
+  });
+
+  it("escapes a double-quote in patronAddress, never breaking out of the signed transaction's Pact string literal", async () => {
+    await rotateGuard(
+      baseParams({
+        patronAddress: 'Ѻ.evil") (coin.transfer "a" "b" 999.0) ("Ѻ.x',
+        mode: "existing",
+        keysetRef: "ouronet-ns.dh_master-keyset",
+      }) as RotateGuardParams,
+    );
+    expect(submittedCmd!.code).toContain('\\"');
+    expect(submittedCmd!.code).not.toContain('coin.transfer "a" "b" 999.0)');
+  });
+});
