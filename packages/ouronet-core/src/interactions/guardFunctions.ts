@@ -20,6 +20,22 @@ export interface IDescribedKeyset {
 }
 
 /**
+ * Quote a string for safe interpolation into a Pact code string — same convention as
+ * `interactions/smartSwapBundle.ts`'s own local `str` helper. Every keyset-ref/keyset-name value
+ * in this file reaches a Pact code string via raw template-literal interpolation
+ * (`` `(keyset-ref-guard "${name}")` ``); an unescaped `"` in that value terminates the string
+ * literal early and splices whatever follows as LIVE Pact code into a real, signed transaction.
+ * Confirmed reachable: `member.ref`/`keysetRef`/`keysetName` can all be chain-read values (an
+ * account's own keyset-ref name, read back from its guard) rather than always freshly
+ * hand-typed, so this is not merely a self-inflicted-typo risk. Escaping (not rejecting) matches
+ * the pattern already established elsewhere in this package, so a keyset name containing an
+ * unusual-but-legitimate character is not refused.
+ */
+function pactStr(s: string): string {
+  return `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+/**
  * One member of a `"composite"` `rotateGuard` call — either a reference to an
  * already-defined named keyset, or an inline keyset defined fresh in the same
  * transaction. Each inline `"keyset"` member gets its own `addData` entry
@@ -87,7 +103,7 @@ export async function getRotateGuardInfo(
 export async function describeKeyset(
   keysetName: string
 ): Promise<IDescribedKeyset> {
-  const pactCode = `(describe-keyset "${keysetName}")`;
+  const pactCode = `(describe-keyset ${pactStr(keysetName)})`;
   const response = await pactRead(pactCode, { tier: "T7" });
 
   if (response?.result?.status === "success") {
@@ -123,7 +139,7 @@ function buildCompositeGuard(
 
   const memberExprs = compositeMembers.map((member, index) => {
     if (member.kind === "keyset-ref") {
-      return `(keyset-ref-guard "${member.ref}")`;
+      return `(keyset-ref-guard ${pactStr(member.ref)})`;
     }
     const dataKey = `cks${index}`;
     compositeData.push({ dataKey, dataValue: { keys: member.keys, pred: member.pred } });
@@ -166,7 +182,7 @@ export async function rotateGuard(params: RotateGuardParams) {
   if (mode === "define") {
     guardExpr = `(read-keyset "ks")`;
   } else if (mode === "existing") {
-    guardExpr = `(keyset-ref-guard "${keysetRef}")`;
+    guardExpr = `(keyset-ref-guard ${pactStr(keysetRef ?? "")})`;
   } else {
     const composite = buildCompositeGuard(compositeMembers, compositeCombinator);
     guardExpr = composite.guardExpr;

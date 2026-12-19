@@ -212,3 +212,29 @@ describe("v5.4.0 — RotateGuardParams.mode widens to include 'composite'", () =
     expectTypeOf<RotateGuardParams["mode"]>().toEqualTypeOf<"define" | "existing" | "composite">();
   });
 });
+
+describe("v5.4.0 — Pact-string escaping for interpolated keyset-ref/keyset-name values", () => {
+  it("escapes a double-quote in a composite keyset-ref member, never breaking out of the Pact string literal", async () => {
+    await rotateGuard(
+      baseParams({
+        compositeCombinator: "any",
+        compositeMembers: [
+          { kind: "keyset-ref", ref: 'ouronet-ns.dh_master-keyset' },
+          { kind: "keyset-ref", ref: 'evil") (coin.transfer "a" "b" 999.0) ("ouronet-ns.x' },
+        ],
+      }),
+    );
+    // The malicious value must appear ESCAPED inside one quoted Pact string literal — never as
+    // live, unescaped Pact code splicing a second top-level form into the command.
+    expect(submittedCmd!.code).toContain('\\"');
+    expect(submittedCmd!.code).not.toContain('coin.transfer "a" "b" 999.0)');
+  });
+
+  it("escapes a double-quote in an 'existing' mode keysetRef", async () => {
+    await rotateGuard(
+      baseParams({ mode: "existing", keysetRef: 'ns.evil") (coin.transfer "a" "b" 1.0) ("x' }) as RotateGuardParams,
+    );
+    expect(submittedCmd!.code).toContain('\\"');
+    expect(submittedCmd!.code).not.toContain('coin.transfer "a" "b" 1.0)');
+  });
+});

@@ -4,6 +4,37 @@ All notable changes to `@ouronet/ouronet-core`.
 
 This package is the historical continuation of `@ouronet/ouronet-core` v0.x–v3.3.8. v4.0.0 split it into a two-package npm workspace under `StoaChain/stoa-js` — chain-generic infrastructure moved out into [`@stoachain/stoa-core`](https://www.npmjs.com/package/@stoachain/stoa-core), this package retained the Ouronet-specific business logic. The `4.0.0` heading below is the first release after the split.
 
+## 5.4.1 — 2026-12-19
+
+**PATCH — `rotateGuard`'s keyset-ref/keyset-name interpolation points had no Pact-string escaping;
+found during adversarial review of 5.4.0's own composite-guard feature, one day after it shipped.**
+
+`guardFunctions.ts` built Pact code via raw template-literal interpolation at three points —
+`describeKeyset`'s `keysetName`, `mode: "existing"`'s `keysetRef`, and 5.4.0's new
+`buildCompositeGuard`'s `member.ref` — all unescaped: `` `(keyset-ref-guard "${value}")` ``. An
+unescaped `"` in any of these values terminates the Pact string literal early and splices
+whatever follows as LIVE code into the transaction. Proven exploitable, not theoretical: a crafted
+value such as `` evil") (coin.transfer "a" "b" 999.0) ("ouronet-ns.x `` produced a submitted
+command containing a second, fully-formed top-level `coin.transfer` form alongside the intended
+`C_RotateGuard` call (confirmed directly against the raw command JSON in a new regression test,
+before this fix).
+
+5.4.0's new composite path raised the stakes on this pre-existing gap specifically: `member.ref`
+can be an account's OWN keyset-ref name, read back from its real on-chain guard rather than always
+freshly hand-typed by the person signing — so a keyset name once defined with an adversarial
+character reaches this interpolation automatically on every later composite grant, inside a real,
+multi-party SIGNED transaction (patron + account + gas-station signers), not merely a local
+`describe-keyset` read.
+
+Fixed with a local `pactStr()` helper (escapes `\` then `"` before quoting) at all three
+interpolation points — mirrors the escaping convention `interactions/smartSwapBundle.ts`'s own
+local `str` helper already established elsewhere in this package. Escaping, not rejecting: a
+keyset name with an unusual-but-legitimate character is still accepted, just safely quoted. Two
+new regression specs in `tests/v5-4-0-composite-rotate-guard.test.ts` lock this: both fail against
+the pre-fix source with the injected `coin.transfer` form visible in the captured command, and
+pass against the fix. **960 specs pass** (was 958 in 5.4.0; +2 for this patch). Non-breaking — no
+exported signature changed.
+
 ## 5.4.0 — 2026-12-19
 
 **`rotateGuard` gains a `"composite"` mode: `U|G.UEV_GuardOfAny`/`UEV_GuardOfAll` composite
