@@ -87,7 +87,7 @@ describe("v4.2.0 coverage — guardFunctions.rotateGuard (execute-class)", () =>
     expect(rotateGuard.length).toBe(1);
   });
 
-  it("locks the RotateGuardParams.mode discriminated union ('define' | 'existing')", () => {
-    expectTypeOf<RotateGuardParams["mode"]>().toEqualTypeOf<"define" | "existing">();
+  it("locks the RotateGuardParams.mode discriminated union ('define' | 'existing' | 'composite' — widened v5.4.0 for Ouronet Master Admin custody)", () => {
+    expectTypeOf<RotateGuardParams["mode"]>().toEqualTypeOf<"define" | "existing" | "composite">();
   });
 });

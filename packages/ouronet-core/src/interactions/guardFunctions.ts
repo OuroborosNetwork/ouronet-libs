@@ -19,13 +19,38 @@ export interface IDescribedKeyset {
   pred: string;
 }
 
+/**
+ * One member of a `"composite"` `rotateGuard` call — either a reference to an
+ * already-defined named keyset, or an inline keyset defined fresh in the same
+ * transaction. Each inline `"keyset"` member gets its own `addData` entry
+ * (keyed `cks0`, `cks1`, … by position) since Pact env data is a flat object.
+ */
+export type RotateGuardCompositeMember =
+  | { readonly kind: "keyset-ref"; readonly ref: string }
+  | { readonly kind: "keyset"; readonly keys: string[]; readonly pred: string };
+
 export interface RotateGuardParams {
   patronAddress: string;
   accountAddress: string;
-  mode: "define" | "existing";
+  mode: "define" | "existing" | "composite";
   newKeys?: string[];
   newPred?: string;
   keysetRef?: string;
+  /**
+   * `mode: "composite"` only. The guards `U|G.UEV_GuardOfAny`/`UEV_GuardOfAll`
+   * compose, in order. Must be non-empty — `U|G`'s own `UEV_GuardOfAny`/
+   * `UEV_GuardOfAll` enforce `(< 0 (length guards))` on chain
+   * ("Guard list cannot be empty"); this is refused client-side first so the
+   * failure is immediate and never reaches a chain read.
+   */
+  compositeMembers?: RotateGuardCompositeMember[];
+  /**
+   * `mode: "composite"` only. `"any"` (the default) builds
+   * `U|G.UEV_GuardOfAny` — any ONE member may act alone, which is what grants
+   * custody. `"all"` builds `U|G.UEV_GuardOfAll` — every member must sign,
+   * i.e. co-signers, never custody on its own.
+   */
+  compositeCombinator?: "any" | "all";
   safe: boolean;
   gasStationKey: IKadenaKeypair;
   patronGuardKeys: IKadenaKeypair[];
@@ -75,6 +100,43 @@ export async function describeKeyset(
 }
 
 /**
+ * Builds a `"composite"`-mode `rotateGuard` call's guard expression and the
+ * `addData` entries its inline `"keyset"` members need. Refuses an empty
+ * `compositeMembers` list immediately — mirrors `U|G.UEV_GuardOfAny`/
+ * `UEV_GuardOfAll`'s own on-chain `(enforce (< 0 (length guards)) ...)`, but
+ * client-side, so the failure never costs a chain read.
+ */
+function buildCompositeGuard(
+  compositeMembers: RotateGuardCompositeMember[] | undefined,
+  compositeCombinator: "any" | "all" | undefined
+): { guardExpr: string; compositeData: Array<{ dataKey: string; dataValue: { keys: string[]; pred: string } }> } {
+  if (!compositeMembers || compositeMembers.length === 0) {
+    throw new Error(
+      "rotateGuard: mode \"composite\" requires a non-empty compositeMembers list " +
+        "(U|G.UEV_GuardOfAny/UEV_GuardOfAll refuse an empty guard list on chain; " +
+        "refused here first so the failure is immediate)."
+    );
+  }
+
+  const combinatorFn = compositeCombinator === "all" ? "UEV_GuardOfAll" : "UEV_GuardOfAny";
+  const compositeData: Array<{ dataKey: string; dataValue: { keys: string[]; pred: string } }> = [];
+
+  const memberExprs = compositeMembers.map((member, index) => {
+    if (member.kind === "keyset-ref") {
+      return `(keyset-ref-guard "${member.ref}")`;
+    }
+    const dataKey = `cks${index}`;
+    compositeData.push({ dataKey, dataValue: { keys: member.keys, pred: member.pred } });
+    return `(read-keyset "${dataKey}")`;
+  });
+
+  return {
+    guardExpr: `(${KADENA_NAMESPACE}.U|G.${combinatorFn} [${memberExprs.join(" ")}])`,
+    compositeData,
+  };
+}
+
+/**
  * Rotate Guard for an Ouronet account.
  * (ouronet-ns.TS01-C1.DALOS|C_RotateGuard patron account GUARD_EXPR SAFE)
  */
@@ -86,6 +148,8 @@ export async function rotateGuard(params: RotateGuardParams) {
     newKeys,
     newPred,
     keysetRef,
+    compositeMembers,
+    compositeCombinator,
     safe,
     gasStationKey,
     patronGuardKeys,
@@ -95,10 +159,19 @@ export async function rotateGuard(params: RotateGuardParams) {
 
   let gasLimit = 2_000_000;
 
-  const guardExpr =
-    mode === "define"
-      ? `(read-keyset "ks")`
-      : `(keyset-ref-guard "${keysetRef}")`;
+  // Computed eagerly (before any chain read) so an empty compositeMembers
+  // list is refused immediately rather than after a wasted dirtyRead.
+  let guardExpr: string;
+  let compositeData: Array<{ dataKey: string; dataValue: { keys: string[]; pred: string } }> = [];
+  if (mode === "define") {
+    guardExpr = `(read-keyset "ks")`;
+  } else if (mode === "existing") {
+    guardExpr = `(keyset-ref-guard "${keysetRef}")`;
+  } else {
+    const composite = buildCompositeGuard(compositeMembers, compositeCombinator);
+    guardExpr = composite.guardExpr;
+    compositeData = composite.compositeData;
+  }
 
   // Collect all unique signers: gasStation + patronGuard + accountGuard + newGuard
   const allSigners: IKadenaKeypair[] = [gasStationKey];
@@ -121,6 +194,11 @@ export async function rotateGuard(params: RotateGuardParams) {
         keys: newKeys,
         pred: newPred,
       });
+    }
+
+    // Add keyset data for each inline "keyset" composite member
+    for (const { dataKey, dataValue } of compositeData) {
+      builder = builder.addData(dataKey, dataValue);
     }
 
     builder = builder

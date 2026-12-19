@@ -4,6 +4,41 @@ All notable changes to `@ouronet/ouronet-core`.
 
 This package is the historical continuation of `@ouronet/ouronet-core` v0.x–v3.3.8. v4.0.0 split it into a two-package npm workspace under `StoaChain/stoa-js` — chain-generic infrastructure moved out into [`@stoachain/stoa-core`](https://www.npmjs.com/package/@stoachain/stoa-core), this package retained the Ouronet-specific business logic. The `4.0.0` heading below is the first release after the split.
 
+## 5.4.0 — 2026-12-19
+
+**`rotateGuard` gains a `"composite"` mode: `U|G.UEV_GuardOfAny`/`UEV_GuardOfAll` composite
+guards are now installable as an Ouronet account's own guard.**
+
+`UEV_EnforceGuardProtocol` (`ouronet-ns.DALOS`) admitted only `k:`/`w:`/`r:` in the account-guard
+slot until the owner's 2026-12-18 ruling added `u:` — a composite `(create-user-guard ...)` —
+specifically so Ouronet Master Admin custody (a user granting/revoking the migration-era shared
+admin key's ability to act alone on their account) could be expressed as a real, installable
+guard rather than refused outright. That chain change (`Deploy/PureV74`) reached mainnet
+2026-12-19.
+
+`rotateGuard` previously had no way to emit a composite: `mode` was only `"define"` (a fresh
+keyset, `(read-keyset "ks")`) or `"existing"` (a named keyset-ref, `(keyset-ref-guard "...")`) —
+neither can express "either of these guards may act alone" or "both of these must sign." The new
+`mode: "composite"` takes a `compositeMembers` list (each a `"keyset-ref"` or an inline
+`"keyset"`) and a `compositeCombinator` (`"any"`, the default — any ONE member may act alone, the
+form custody grants; or `"all"` — every member must sign, co-signers, never custody on its own),
+and emits `(ouronet-ns.U|G.UEV_GuardOfAny [...])` / `UEV_GuardOfAll [...]` directly in the
+transaction's Pact code, exactly matching the two combinators the deployed `U|G` module exposes.
+An inline `"keyset"` member gets its own `addData` entry (`cks0`, `cks1`, … by position); a
+`"keyset-ref"` member inlines `(keyset-ref-guard "...")` with no extra data needed.
+
+An empty `compositeMembers` list is refused client-side, before any chain read — mirroring
+`U|G.UEV_GuardOfAny`/`UEV_GuardOfAll`'s own on-chain `(enforce (< 0 (length guards)) ...)`, but
+immediate rather than a wasted simulation round-trip.
+
+`"define"` and `"existing"` are unchanged byte-for-byte. New
+`tests/v5-4-0-composite-rotate-guard.test.ts` (10 specs) covers both combinators, mixed
+keyset-ref/inline-keyset members, the empty-list refusal, and that the two existing modes still
+emit exactly what they did before. `tests/v4-2-0-guard-coverage.test.ts`'s `RotateGuardParams`
+type-lock widens from `"define" | "existing"` to the new three-member union — a deliberate,
+reviewed widening, not a drift. Non-breaking — no existing export changed shape; `mode` only
+gained a new valid value. **958 specs pass.**
+
 ## 5.3.3 — 2026-11-04
 
 **`buildCTransferAcross` formats its own amount instead of trusting a comment that the caller
