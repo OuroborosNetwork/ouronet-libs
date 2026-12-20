@@ -55,18 +55,27 @@ teaches a call shape that will not work.
 
 ## Rule 2 — the arguments belong to the execution, the cost belongs to the preview
 
-**445 of the 465 entrypoints that HAVE a preview take a different parameter list from their own.** Only 20
+**446 of the 466 entrypoints that HAVE a preview take a different parameter list from their own.** Only 20
 match. Different names, different order, different arity.
 
-AS OF 2.20.0 THAT IS EVERY ENTRYPOINT: all 465 pair, so nothing sits outside the counts. This
-paragraph used to exempt two — `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity`, from 2.15.0 — and then
-three DSA agency calls shipped ahead of their `INFO_` readers. The readers are now on chain and
-the generator pairs them, which is why previews moved 473 -> 476 while entrypoints did not move
-at all.
+AND THE EXEMPTION LIST IS NO LONGER EMPTY — it refilled for the THIRD time, on 2026-12-20. Of
+467 entrypoints, **466 pair and one does not**: `TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate`
+is on mainnet with no `INFO_` reader. The paragraph below predicted this in those words, so it
+is being honoured rather than rewritten: *an entrypoint can reach mainnet ahead of its reader.*
 
-**A consumer must still not ASSUME `preview` is present.** The exemption list is empty today and
-has been empty before; it refilled both times because an entrypoint can reach mainnet ahead of
-its reader. Check the field, do not trust this count.
+The counts moved the other way too, in the same round: `TS02-C3.AQP-FVT|CC_InjectCurrent` newly
+PAIRED when PureV72's rename (`INFO_AQP-FVT|LightInject` -> `InjectCurrent`) reached the registry
+— the generator pairs by NAME, so a reader that was live all along only counts once its name
+matches. That single pair is the whole of 445 -> 446; `same` did not move, which is the canon's
+point holding across yet another pair.
+
+This paragraph used to exempt two — `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity`, from 2.15.0 — and
+then three DSA agency calls shipped ahead of their `INFO_` readers. Those readers are on chain
+and paired, which is why previews moved 473 -> 476 while entrypoints did not move at all.
+
+**A consumer must still not ASSUME `preview` is present.** The list has been empty before and is
+not empty now; it refills every time, because an entrypoint can reach mainnet ahead of its
+reader. Check the field, do not trust this count.
 
 So the two cannot share one numbered list, and the preview's values cannot be labelled with the
 execution's names. That mislabelling was a real defect: it rendered `executor = <the pool id>`,

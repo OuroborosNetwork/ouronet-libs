@@ -207,7 +207,7 @@ describe("TOOLTIP-CANON.md quotes figures that are still true", () => {
   // figure in it is worse than one in a changelog, because it is quoted onward.
   const CANON = readFileSync(join(__dirname, "..", "TOOLTIP-CANON.md"), "utf8");
 
-  it("445 of 465 previews diverge, only 20 match", () => {
+  it("446 of 466 previews diverge, only 20 match", () => {
     let same = 0, diff = 0;
     for (const k of entrypointKeys()) {
       const ep = getEntrypoint(k);
@@ -218,11 +218,14 @@ describe("TOOLTIP-CANON.md quotes figures that are still true", () => {
       a === b ? same++ : diff++;
     }
     // 440 -> 443 with the three DSA previews that landed in 2.20.0, then 443 -> 445 with the
-    // two agency-admin setters in PureV60. `same` has not moved ONCE across either: the new
-    // pairs diverge like almost every other one, which is the canon's whole point.
-    expect(diff).toBe(445);
+    // two agency-admin setters in PureV60, then 445 -> 446 on 2026-12-20 when PureV72's rename
+    // (`INFO_AQP-FVT|LightInject` -> `InjectCurrent`) reached the registry and paired
+    // `CC_InjectCurrent` -- the generator pairs by NAME, so a reader live all along counts only
+    // once the name matches. `same` has STILL not moved ONCE across any of the three: every new
+    // pair diverges like almost every other one, which is the canon's whole point.
+    expect(diff).toBe(446);
     expect(same).toBe(20);
-    expect(CANON).toContain("445 of the 465");
+    expect(CANON).toContain("446 of the 466");
     expect(CANON).toContain("Only 20");
   });
 

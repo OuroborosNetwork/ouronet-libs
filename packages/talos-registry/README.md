@@ -17,7 +17,7 @@ buildCall("TS01-C1.DPTF|C_Transfer", {
 Note `1` became `1.0`. Pact's decimal lexer rejects a bare integer in a decimal slot, and that
 is the least interesting thing this package stops you getting wrong.
 
-**This build:** 466 entrypoints, 478 previews, surface `660967925f5cb41c`, generated against mainnet.
+**This build:** 467 entrypoints, 479 previews, surface `a12c1af4b7940237`, generated against mainnet.
 **Three of the 456 carry no cost preview** — `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and
 `CC_ReopenAgency`, shipped by PureV38 ahead of their `INFO_` readers. Check `.preview` before
 calling it; see the 2.16.0 CHANGELOG. (The two UNITY wraps were on this list until 2.16.0 and
@@ -48,7 +48,7 @@ both classes are impossible.
 
 ## What an entry knows
 
-Nine things, for all 466 entrypoints:
+Nine things, for all 467 entrypoints:
 
 | | |
 |---|---|
@@ -66,7 +66,7 @@ Nine things, for all 466 entrypoints:
 
 | mode | n | meaning |
 |---|---|---|
-| `direct` | 436 | the inputs suffice |
+| `direct` | 437 | the inputs suffice |
 | `defpact` | 10 | multi-transaction by **continuation** |
 | `indirect-parallel` | 12 | a preflight cut into slices — order-independent, fire together |
 | `indirect-single` | 5 | one transaction, but a preflight supplies an argument |
@@ -182,9 +182,9 @@ Regenerate upstream with `python3 REPL/tools/_registry.py --probe`, then `npm ru
 ## Ghost values
 
 Every parameter has a worked example. They are keyed by **parameter name**, then by type, then
-derived from the contract's own `defschema` — 466 entrypoints share 2,376 slots but only 298
+derived from the contract's own `defschema` — 467 entrypoints share 2,380 slots but only 297
 distinct names, and four of those cover half of them. Authoring per entrypoint would mean
-writing the same account into 458 `patron` slots by hand.
+writing the same account into 460 `patron` slots by hand.
 
 Every id was read from **mainnet**, so the *shape* is real: you can see that a swpair is a
 four-segment pipe-joined string and an account is a glyph string, not a `k:` address.
