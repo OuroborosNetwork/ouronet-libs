@@ -106,7 +106,22 @@ describe("the registry's partitions, classified", () => {
     //
     // PureV65 (zero comments, zero dot calls, 19 interface bumps) adds NO entrypoint at all, so
     // neither number moves across that deploy.
-    expect(Object.keys(ENTRYPOINTS).length).toBe(466);
+    //
+    // WAS 466/34 AT 2.25.0. THIS IS THE THIRD CONSECUTIVE PUBLISH IT HAS BLOCKED, and the one
+    // the note above predicted in those words: talos-registry 2.26.0 regenerated from the chain
+    // after PureV73/V75 and added ONE -- `TS02-C3.AQP-FVT|CC_InjectCurrent` -- without updating
+    // this line in the same commit. The cost landed, again, on a sibling's release: ouronet-core
+    // 5.5.0 died here with every one of its own 968 specs green.
+    //
+    // MEASURED, not assumed: `CC_InjectCurrent` reports `execution.mode: "direct"` with
+    // `partition: null`, so `withPartition` stays at 34 and the mapping below needs no new
+    // entry. Only the total moves -- the half this file's own note calls the uninteresting one.
+    //
+    // THE INSTRUCTION ABOVE IS NOW ENFORCED RATHER THAN WRITTEN DOWN. `talos-registry` carries
+    // its own test asserting this literal matches its registry, so the next regeneration fails
+    // in the package that CAUSED it instead of in whichever sibling happens to publish next. A
+    // rule that has been ignored three times is not a rule, it is a comment.
+    expect(Object.keys(ENTRYPOINTS).length).toBe(467);
     expect(withPartition.length).toBe(34);
   });
 
