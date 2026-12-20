@@ -3,12 +3,7 @@
  * Smart-swap routing and multi-hop execution (URC_Hopper, SWPU.UDC_SpawnSmartSwapSlippageBounds, TS01-C3 SmartSwap).
  */
 
-import {
-  KADENA_CHAIN_ID,
-  KADENA_NAMESPACE,
-  STOA_AUTONOMIC_OURONETGASSTATION,
-  KADENA_NETWORK,
-} from "../constants/index.js";
+import { KADENA_CHAIN_ID, KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION, getActiveNetworkId } from "../constants/index.js";
 import { Pact } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient } from "@stoachain/stoa-core/network";
 import { universalSignTransaction, fromKeypair } from "@stoachain/stoa-core/signing";
@@ -178,7 +173,7 @@ export async function executeSmartSwapWithSlippage(
           chainId: KADENA_CHAIN_ID,
           gasLimit: gasLimitOverride ?? gasLimit,
         })
-        .setNetworkId(KADENA_NETWORK)
+        .setNetworkId(getActiveNetworkId())
         .addSigner(params.kadenaKeypair.publicKey, (withCapability: any) => [
           withCapability(
             `${KADENA_NAMESPACE}.DALOS.GAS_PAYER`,
@@ -258,7 +253,7 @@ export async function executeSmartSwapNoSlippage(
           chainId: KADENA_CHAIN_ID,
           gasLimit: gasLimitOverride ?? gasLimit,
         })
-        .setNetworkId(KADENA_NETWORK)
+        .setNetworkId(getActiveNetworkId())
         .addSigner(params.kadenaKeypair.publicKey, (withCapability: any) => [
           withCapability(
             `${KADENA_NAMESPACE}.DALOS.GAS_PAYER`,

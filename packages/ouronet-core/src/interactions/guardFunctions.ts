@@ -1,10 +1,5 @@
 import { calculateAutoGasLimit, stoaGasMeta } from "@stoachain/stoa-core/gas";
-import {
-  KADENA_CHAIN_ID,
-  KADENA_NAMESPACE,
-  STOA_AUTONOMIC_OURONETGASSTATION,
-  KADENA_NETWORK,
-} from "../constants/index.js";
+import { KADENA_CHAIN_ID, KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION, getActiveNetworkId } from "../constants/index.js";
 import { Pact } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient } from "@stoachain/stoa-core/network";
 import { pactRead } from "@stoachain/stoa-core/reads";
@@ -232,7 +227,7 @@ export async function rotateGuard(params: RotateGuardParams) {
         // rotation after the floor's first tick was rejected as underpriced.
         ...stoaGasMeta(safeCreationTime()),
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       // Gas Station key: GAS_PAYER capability
       .addSigner(gasStationKey.publicKey, (withCapability: any) => [
         withCapability(

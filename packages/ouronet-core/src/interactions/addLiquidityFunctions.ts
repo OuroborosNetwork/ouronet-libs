@@ -1,9 +1,5 @@
 import { calculateAutoGasLimit, stoaGasMeta } from "@stoachain/stoa-core/gas";
-import {
-  KADENA_CHAIN_ID,
-  KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION,
-  KADENA_NETWORK,
-} from "../constants/index.js";
+import { KADENA_CHAIN_ID, KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION, getActiveNetworkId } from "../constants/index.js";
 import { Pact } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient } from "@stoachain/stoa-core/network";
 import { universalSignTransaction, fromKeypair } from "@stoachain/stoa-core/signing";
@@ -321,7 +317,7 @@ async function executeLiquidityOp(opts: LiquidityOpInput): Promise<any> {
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride ?? defaultGasLimit,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .addSigner(kadenaKeypair.publicKey, (withCapability: any) => [
         withCapability(
           `${KADENA_NAMESPACE}.DALOS.GAS_PAYER`,

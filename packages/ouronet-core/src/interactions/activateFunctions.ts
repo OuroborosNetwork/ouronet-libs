@@ -3,10 +3,7 @@
  * Info + execute functions for C_DeployStandardAccount (Activate Standard Ouronet Account).
  */
 
-import {
-  KADENA_NAMESPACE, KADENA_CHAIN_ID, KADENA_NETWORK,
-  STOA_AUTONOMIC_OURONETGASSTATION,
-} from "../constants/index.js";
+import { KADENA_NAMESPACE, KADENA_CHAIN_ID, STOA_AUTONOMIC_OURONETGASSTATION, getActiveNetworkId } from "../constants/index.js";
 import { Pact } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient } from "@stoachain/stoa-core/network";
 import { pactRead } from "@stoachain/stoa-core/reads";
@@ -196,7 +193,7 @@ export async function executeDeployStandardAccount(
         chainId:       KADENA_CHAIN_ID,
         gasLimit:      effectiveGasLimit,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       // CodexPrime Key #0: GAS_PAYER + 4× coin.TRANSFER
       .addSigner(gasPayerKey.publicKey, (w: any) => [
         w(`${KADENA_NAMESPACE}.DALOS.GAS_PAYER`, "", { int: 0 }, { decimal: "0.0" }),

@@ -25,6 +25,10 @@ export {
   KADENA_CHAINS,
   getPactUrl,
   getSpvUrl,
+  // THE CONFIGURABLE NETWORK ID, beside `KADENA_NETWORK` itself — the natural place a consumer
+  // looks for "what do I sign with". `KADENA_NETWORK` stays a literal for display and for
+  // callers that genuinely mean mainnet; every SIGNING site should use this instead.
+  getActiveNetworkId,
 } from "@stoachain/stoa-core/constants";
 
 /**

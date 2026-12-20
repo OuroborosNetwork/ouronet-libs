@@ -6,11 +6,7 @@
  */
 
 import { calculateAutoGasLimit, stoaGasMeta } from "@stoachain/stoa-core/gas";
-import {
-  KADENA_CHAIN_ID,
-  KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION,
-  KADENA_NETWORK,
-} from "../constants/index.js";
+import { KADENA_CHAIN_ID, KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION, getActiveNetworkId } from "../constants/index.js";
 import { safeCreationTime, formatDecimalForPact } from "@stoachain/stoa-core/pact";
 import { Pact } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient } from "@stoachain/stoa-core/network";
@@ -140,7 +136,7 @@ export async function curlOuroToEliteAuryn(
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride || gasLimit,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .addSigner(kadenaAccount.publicKey, (withCapability: any) => [
         withCapability(
           `${KADENA_NAMESPACE}.DALOS.GAS_PAYER`,
@@ -255,7 +251,7 @@ export async function coilOuroToAuryn(
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride || gasLimit,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .addSigner(kadenaAccount.publicKey, (withCapability: any) => [
         withCapability(
           `${KADENA_NAMESPACE}.DALOS.GAS_PAYER`,

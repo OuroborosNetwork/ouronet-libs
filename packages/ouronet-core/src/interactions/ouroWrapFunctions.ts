@@ -4,11 +4,7 @@
  */
 
 import { calculateAutoGasLimit, stoaGasMeta } from "@stoachain/stoa-core/gas";
-import {
-  KADENA_CHAIN_ID,
-  KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION, STOA_AUTONOMIC_LIQUIDPOT,
-  KADENA_NETWORK,
-} from "../constants/index.js";
+import { KADENA_CHAIN_ID, KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION, STOA_AUTONOMIC_LIQUIDPOT, getActiveNetworkId } from "../constants/index.js";
 import { safeCreationTime, formatDecimalForPact } from "@stoachain/stoa-core/pact";
 import { Pact } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient } from "@stoachain/stoa-core/network";
@@ -50,7 +46,7 @@ export async function wrapKadena(
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride || gasLimit,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .addSigner(kadenaAccount.publicKey, (withCapability: any) => [
         withCapability(
           `${KADENA_NAMESPACE}.DALOS.GAS_PAYER`,
@@ -139,7 +135,7 @@ export async function unwrapKadena(
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride || gasLimit,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .addSigner(kadenaAccount.publicKey, (withCapability: any) => [
         withCapability(
           `${KADENA_NAMESPACE}.DALOS.GAS_PAYER`,
@@ -296,7 +292,7 @@ export async function executeUnwrapStoa(params: UnwrapStoaParams): Promise<any> 
     builder = builder
       .setMeta({ senderAccount: STOA_AUTONOMIC_OURONETGASSTATION, chainId: KADENA_CHAIN_ID, ...stoaGasMeta(safeCreationTime()),
         gasLimit: effectiveGasLimit })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       // Gas Station: GAS_PAYER + coin.TRANSFER
       .addSigner(gasStationKey.publicKey, (w: any) => [
         w(`${KADENA_NAMESPACE}.DALOS.GAS_PAYER`, "", { int: 0 }, { decimal: "0.0" }),

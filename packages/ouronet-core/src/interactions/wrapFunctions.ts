@@ -6,13 +6,7 @@
 import { Pact } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient } from "@stoachain/stoa-core/network";
 import { calculateAutoGasLimit, stoaGasMeta } from "@stoachain/stoa-core/gas";
-import {
-  KADENA_CHAIN_ID,
-  KADENA_NAMESPACE,
-  KADENA_NETWORK,
-  STOA_AUTONOMIC_OURONETGASSTATION,
-  STOA_AUTONOMIC_LIQUIDPOT,
-} from "../constants/index.js";
+import { KADENA_CHAIN_ID, KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION, STOA_AUTONOMIC_LIQUIDPOT, getActiveNetworkId } from "../constants/index.js";
 import { formatDecimalForPact, safeCreationTime } from "@stoachain/stoa-core/pact";
 import { pactRead } from "@stoachain/stoa-core/reads";
 import { universalSignTransaction, fromKeypair } from "@stoachain/stoa-core/signing";
@@ -115,7 +109,7 @@ export async function executeWrapStoa(params: WrapStoaParams): Promise<any> {
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride ?? 2_000_000,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       // GAS_PAYER — CodexPrime Key #0
       .addSigner(gasStationKey.publicKey, (w: any) => [
         w(`${KADENA_NAMESPACE}.DALOS.GAS_PAYER`, "", { int: 0 }, { decimal: "0.0" }),
@@ -136,7 +130,7 @@ export async function executeWrapStoa(params: WrapStoaParams): Promise<any> {
           chainId: KADENA_CHAIN_ID,
           gasLimit: gasLimitOverride ?? 2_000_000,
         })
-        .setNetworkId(KADENA_NETWORK)
+        .setNetworkId(getActiveNetworkId())
         .addSigner(gasStationKey.publicKey, (w: any) => [
           w(`${KADENA_NAMESPACE}.DALOS.GAS_PAYER`, "", { int: 0 }, { decimal: "0.0" }),
           w("coin.TRANSFER", paymentKeyAddress, STOA_AUTONOMIC_LIQUIDPOT, { decimal: String(numAmount) }),
@@ -252,7 +246,7 @@ export async function executeWrapUrStoa(params: WrapUrStoaParams): Promise<any> 
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride ?? 2_000_000,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       // Payment key signs: GAS_PAYER + coin.UR|TRANSFER
       .addSigner(gasStationKey.publicKey, (w: any) => [
         w(`${KADENA_NAMESPACE}.DALOS.GAS_PAYER`, "", { int: 0 }, { decimal: "0.0" }),

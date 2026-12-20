@@ -4,6 +4,69 @@ All notable changes to `@ouronet/ouronet-core`.
 
 This package is the historical continuation of `@ouronet/ouronet-core` v0.x–v3.3.8. v4.0.0 split it into a two-package npm workspace under `StoaChain/stoa-js` — chain-generic infrastructure moved out into [`@stoachain/stoa-core`](https://www.npmjs.com/package/@stoachain/stoa-core), this package retained the Ouronet-specific business logic. The `4.0.0` heading below is the first release after the split.
 
+## 5.5.0 — 2026-12-20
+
+### Every signing site asks which network it is on
+
+`setNetworkId(KADENA_NETWORK)` → `setNetworkId(getActiveNetworkId())` across **38 call sites in
+18 interaction modules**, plus the two `pollOne` / `listen` calls in `crossChainFunctions`.
+
+`KADENA_NETWORK` is a literal `"stoa"`. That is correct for the mainnet fleet and wrong for a
+CLONE: Ouronet runs a mocknet ("Homunculus") that is a byte copy of the live chain served under
+a different network name, so that a change capable of stopping block production can be proven
+somewhere that is not mainnet.
+
+**The failure was asymmetric, which is why it hid.** Chainweb does not enforce `networkId` on
+`/local` and does enforce it on `/send` — it sits inside the signed `cmd`. So every READ against
+the mocknet worked and only the WRITE failed, as a bare browser `Failed to fetch`: the node
+refuses, node failover moves to the next host, and that host is cross-origin HTTPS. Reported
+against the Ouronet smart swap on 2026-12-20 — nine green reads, then a network error naming
+nothing.
+
+**This had been carried as a `patch-package` patch in the consuming app**, and only ever covered
+`crossChainFunctions` plus the constants re-export; the other seventeen modules — swaps,
+add-liquidity, wrap/unwrap, UrStoa, transfers, rotate, activate, coil, pension, kpay — had never
+worked on the mocknet. A patch is version-pinned by filename, so the next bump of either package
+would have stopped it applying silently, leaving a mode that looked supported and was not.
+
+`getActiveNetworkId()` defaults to `() => "stoa"`, so mainnet behaviour is unchanged by
+construction. Building this in source (rather than patching `dist`) immediately surfaced 18
+now-dead `KADENA_NETWORK` imports that a patch could never have reported.
+
+### Peer dependency
+
+- `@stoachain/stoa-core` `4.4.0` → **`4.6.0`** (exact pin, per this package's own convention) —
+  4.6.0 is the first release exporting `getActiveNetworkId` / `setActiveNetworkIdResolver` /
+  `setActiveBaseUrlResolver`.
+- `@stoachain/kadena-stoic-legacy` `4.4.0` → **`4.6.0`** — not an independent choice: the two
+  `@stoachain` packages pin to each other exactly and release atomically, so a consumer cannot
+  take one without the other.
+
+### One public type WIDENS, as a consequence of that bump
+
+`SeedType`, re-exported from `@stoachain/stoa-core/wallet`, gains `"stoic"`. Nothing in this
+package changed — the peer bump steps over 4.5.0, which added that member for the DALOS-bitstring
+derivation path, and the type was never this package's to own.
+
+It is called out because a peer bump is the one way a package's public surface can change with no
+diff in its own source, and therefore the one change a reviewer cannot see in a diff. It was found
+by `tests/v4-1-1-type-preservation.test.ts`, which locks the union at typecheck time, and that
+lock is the only thing in the repo that could have found it. A consumer doing an EXHAUSTIVE
+`switch` over `SeedType` now has a fourth case to handle; one that merely passes the value through
+is unaffected.
+
+### And one transitive move, measured rather than assumed
+
+`@stoachain/stoa-core@4.6.0` declares `@ouronet/dalos-crypto@4.5.1` as an exact dependency (4.5.0
+added the `/chainweb` subpath it imports). This repo's own dev install was pinned to stoa-core
+4.4.0 and therefore had never resolved anything newer than dalos-crypto `4.0.4`, so the bump moves
+that too — the first time this workspace sees `4.5.1`.
+
+**OuronetUI, the consumer, is already on `4.5.1`** (`package.json` pins it directly, and `4.5.1` is
+the registry's `latest`), so the pairing stoa-core 4.6.0 + dalos-crypto 4.5.1 is already what the
+app runs. That is the reason this is recorded as a note and not as a risk: it was checked, not
+reasoned about.
+
 ## 5.4.2 — 2026-12-19
 
 **PATCH — the SAME escaping gap found at 5.4.1, left open at the other two interpolation points

@@ -1,6 +1,6 @@
 import { Pact, ITransactionDescriptor } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient, withFailover } from "@stoachain/stoa-core/network";
-import { KADENA_NETWORK, getPactUrl, STOA_AUTONOMIC_OURONETGASSTATION, KADENA_NAMESPACE } from "../constants/index.js";
+import { getPactUrl, STOA_AUTONOMIC_OURONETGASSTATION, KADENA_NAMESPACE, getActiveNetworkId } from "../constants/index.js";
 import { pactRead } from "@stoachain/stoa-core/reads";
 import { safeCreationTime, formatDecimalForPact } from "@stoachain/stoa-core/pact";
 import { stoaGasMeta } from "@stoachain/stoa-core/gas";
@@ -143,7 +143,7 @@ export function buildCrossChainTransfer(params: CrossChainTransferParams) {
       ttl: 28800,
       ...stoaGasMeta(safeCreationTime()),
     })
-    .setNetworkId(KADENA_NETWORK)
+    .setNetworkId(getActiveNetworkId())
     .createTransaction();
 
   return transaction;
@@ -215,7 +215,7 @@ export function buildCTransferAcross(params: CTransferAcrossParams) {
         ttl: 28800,
         ...stoaGasMeta(safeCreationTime()),
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .createTransaction();
   } else {
     // Non-chain-0: stoa-xchain-gas pays gas (StoaChain's own xchain gas
@@ -238,7 +238,7 @@ export function buildCTransferAcross(params: CTransferAcrossParams) {
         ttl: 28800,
         ...stoaGasMeta(safeCreationTime()),
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .createTransaction();
   }
 }
@@ -287,7 +287,7 @@ export async function pollTransactionStatus(
 ): Promise<TransferStatus> {
   try {
     const { pollOne } = getFailoverClient(chainId);
-    const result = await pollOne({ requestKey, chainId: chainId as ChainId, networkId: KADENA_NETWORK });
+    const result = await pollOne({ requestKey, chainId: chainId as ChainId, networkId: getActiveNetworkId() });
 
     if (!result) {
       return { status: "pending" };
@@ -472,7 +472,7 @@ export function buildContinuationTransaction(
       ttl: 28800,
       ...stoaGasMeta(safeCreationTime()),
     })
-    .setNetworkId(KADENA_NETWORK)
+    .setNetworkId(getActiveNetworkId())
     .createTransaction();
 
   return transaction;
@@ -533,7 +533,7 @@ export async function listenForCompletion(
   chainId: string
 ): Promise<any> {
   const { listen } = getFailoverClient(chainId);
-  return await listen({ requestKey, chainId: chainId as ChainId, networkId: KADENA_NETWORK });
+  return await listen({ requestKey, chainId: chainId as ChainId, networkId: getActiveNetworkId() });
 }
 
 /**

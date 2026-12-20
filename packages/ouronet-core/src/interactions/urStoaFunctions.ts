@@ -10,12 +10,7 @@ import { Pact } from "@stoachain/kadena-stoic-legacy/client";
 import { getFailoverClient } from "@stoachain/stoa-core/network";
 import { calculateAutoGasLimit, stoaGasMeta } from "@stoachain/stoa-core/gas";
 import { pactRead } from "@stoachain/stoa-core/reads";
-import {
-  KADENA_CHAIN_ID,
-  KADENA_NAMESPACE,
-  KADENA_NETWORK,
-  STOA_AUTONOMIC_OURONETGASSTATION,
-} from "../constants/index.js";
+import { KADENA_CHAIN_ID, KADENA_NAMESPACE, STOA_AUTONOMIC_OURONETGASSTATION, getActiveNetworkId } from "../constants/index.js";
 import { universalSignTransaction, fromKeypair, type IKadenaKeypair } from "@stoachain/stoa-core/signing";
 import { safeCreationTime, formatDecimalForPact } from "@stoachain/stoa-core/pact";
 import { createSimulationError, logDetailedError } from "@stoachain/stoa-core/errors";
@@ -229,7 +224,7 @@ export async function executeNativeUrStoaTransfer(params: ExecuteNativeUrStoaPar
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride ?? 2_000_000,
       })
-      .setNetworkId(KADENA_NETWORK);
+      .setNetworkId(getActiveNetworkId());
 
     // Add keyset data for Anew variants
     if (isAnew && receiverKeyset) {
@@ -364,7 +359,7 @@ export async function executeNativeUrStoaTransfer(params: ExecuteNativeUrStoaPar
           chainId: KADENA_CHAIN_ID,
           gasLimit: gasLimitOverride ?? 2_000_000,
         })
-        .setNetworkId(KADENA_NETWORK);
+        .setNetworkId(getActiveNetworkId());
 
       if (isAnew && receiverKeyset) {
         builder = builder.addData("ks", { keys: receiverKeyset.keys, pred: receiverKeyset.pred }) as any;
@@ -462,7 +457,7 @@ export async function executeStakeUrStoa(params: StakeUrStoaParams): Promise<any
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride ?? 2_000_000,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .addSigner(gasStationKey.publicKey, (w: any) => [
         w(`${KADENA_NAMESPACE}.DALOS.GAS_PAYER`, "", { int: 0 }, { decimal: "0.0" }),
         w("coin.URV|STAKE", paymentKeyAddress, { decimal: validatedAmount }),
@@ -518,7 +513,7 @@ export async function executeUnstakeUrStoa(params: UnstakeUrStoaParams): Promise
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride ?? 2_000_000,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .addSigner(gasStationKey.publicKey, (w: any) => [
         w(`${KADENA_NAMESPACE}.DALOS.GAS_PAYER`, "", { int: 0 }, { decimal: "0.0" }),
         w("coin.URV|UNSTAKE", paymentKeyAddress, { decimal: validatedAmount }),
@@ -603,7 +598,7 @@ export async function executeCollectUrStoa(params: CollectUrStoaParams): Promise
         chainId: KADENA_CHAIN_ID,
         gasLimit: gasLimitOverride ?? 2_000_000,
       })
-      .setNetworkId(KADENA_NETWORK)
+      .setNetworkId(getActiveNetworkId())
       .addSigner(gasStationKey.publicKey, (w: any) => [
         w(`${KADENA_NAMESPACE}.DALOS.GAS_PAYER`, "", { int: 0 }, { decimal: "0.0" }),
         w("coin.URV|COLLECT", paymentKeyAddress),

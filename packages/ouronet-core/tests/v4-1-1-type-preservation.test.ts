@@ -21,7 +21,19 @@ describe("REQ-29: ouronet-core public type-shape preservation", () => {
     expectTypeOf<UnknownSeedTypeError>().toMatchTypeOf<Error>();
   });
 
-  it("SeedType (re-exported from stoa-core/wallet) is `koala | chainweaver | eckowallet`", () => {
-    expectTypeOf<SeedType>().toEqualTypeOf<"koala" | "chainweaver" | "eckowallet">();
+  /*
+   * WIDENED AT 5.5.0, AND THE GUARD IS WHAT FOUND IT.
+   *
+   * This union is re-exported straight from `@stoachain/stoa-core/wallet`, so it moves when the
+   * peer moves. 5.5.0 bumps that peer `4.4.0` -> `4.6.0`, which steps OVER 4.5.0 -- the release
+   * that added `"stoic"` for the DALOS-bitstring derivation path. Nothing in this package
+   * changed; its PUBLIC TYPE did, because the type is not this package's to own.
+   *
+   * That is the whole value of a type-preservation lock on a re-export: a peer bump is the one
+   * way a package's public surface can change with no diff in its own source, and it is
+   * therefore the one change a reviewer cannot see. Reported at typecheck, 2026-12-20.
+   */
+  it("SeedType (re-exported from stoa-core/wallet) is `koala | chainweaver | eckowallet | stoic`", () => {
+    expectTypeOf<SeedType>().toEqualTypeOf<"koala" | "chainweaver" | "eckowallet" | "stoic">();
   });
 });

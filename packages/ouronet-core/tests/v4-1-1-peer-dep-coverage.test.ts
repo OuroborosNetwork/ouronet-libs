@@ -16,14 +16,17 @@ describe("REQ-05: ouronet-core peer-dep coverage", () => {
   const pkg = JSON.parse(readFileSync(resolve(here, "..", "package.json"), "utf8"));
   const peers = pkg.peerDependencies ?? {};
 
-  it("@stoachain/stoa-core peer-dep is exact-pin '4.4.0'", () => {
-    expect(peers["@stoachain/stoa-core"]).toBe("4.4.0");
+  it("@stoachain/stoa-core peer-dep is exact-pin '4.6.0'", () => {
+    /* 4.6.0 is the first release carrying `getActiveNetworkId` — the resolver every signing
+       site in this package now calls. An older stoa-core would typecheck against `dist` and
+       then throw at runtime, which is precisely the failure mode the exact pin exists to stop. */
+    expect(peers["@stoachain/stoa-core"]).toBe("4.6.0");
   });
 
   it("@stoachain/kadena-stoic-legacy is OPTIONAL (transitive via stoa-core; declared as peer for monorepo workspace resolution)", () => {
     // Either declared as peer (with version) OR not declared at all are both acceptable
     if (peers["@stoachain/kadena-stoic-legacy"] !== undefined) {
-      expect(peers["@stoachain/kadena-stoic-legacy"]).toBe("4.4.0");
+      expect(peers["@stoachain/kadena-stoic-legacy"]).toBe("4.6.0");
     }
   });
 
