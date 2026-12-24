@@ -26,7 +26,7 @@ to protect. `sliceFedArgs` now applies the whole judgement rather than part of i
 
 Released against `@ouronet/talos-registry@2.12.0`, whose surface moved under these tests between
 authoring and release: V18 took the three `AQP-POOL|CCp_BatchDrain*` slices to the admin band
-(not indexed by the registry) and added `AQP-EVCT|CCp_EvictMultiRewards`. The figures above were
+(not indexed by the registry) and added `AQP-EVCT|Cp_EvictMultiRewards`. The figures above were
 re-read against the new data, and the ungrouped half of the vacate-vs-drain contrast test now
 runs against the eviction slice — the drain keys no longer resolve, so that test was failing
 before it reached its own claim. See the CHANGELOG.

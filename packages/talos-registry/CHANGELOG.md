@@ -1,3 +1,100 @@
+## 2.27.0 — 2026-12-24
+
+**PureV80 LANDED AND IT DELETES A SUBSYSTEM. Surface `7ade8ad0ec6c868b` -> `13a69c45a3cddecf`;
+478 -> 488 entrypoints, 490 -> 483 previews.**
+
+### What the round did, in one sentence
+
+A score can no longer go **stale**. The Elite-DEB tier and the aggregate promile are now
+propagated EAGERLY by the transaction that moves them, and both multipliers apply only to
+score entities the holder has **allocated** — so the detect-and-repair machinery that existed
+to find drifted scores has nothing left to find.
+
+The measurement that forced it: on `OuroLpFarm` an inject's freshness proof cost
+**2,115,859 of 2,140,625 gas — 99% of the call — and returned ZERO.** Every door was behind
+it, including the one whose job was to page the work. After V80 the same inject is **29,222
+gas over 50 stakers**, O(1) in membership.
+
+### Entrypoints REMOVED (10)
+
+```
+AQP-FVT|C_UnstaleMyScores      AQP-FVT|CCp_UnstaleAll       AQP-FVT|Cp_FvtFixSlice
+AQP-FVT|CC_InjectFinalize      AQP-FVT|CCp_InjectFixChunk   AQP-FVT|C_InjectCurrent
+AQP-FVT|C_LatchStreamEligible  MTX-AQP|2|CC_Inject          DPTF|C_ClearDispoForeign
+AQP-FVT|CC_Inject  (RENAMED, not deleted -- see below)
+```
+
+`C_LatchStreamEligible` is worth its own line: streaming required a **one-way** latch over
+every member, an irreversible trade an owner had to make. With staleness impossible the gate
+protects nothing, so `C_InjectStream` now works on **every** aggregator and the trade ceases
+to exist.
+
+`DPTF|C_ClearDispoForeign` is unrelated to staleness and is an owner ruling: the chain allowed
+one account to settle another's dispo provided both signed, but two signatures make a foreign
+clear **consented, not necessary**. The core now enforces `executor == executee`.
+
+### Entrypoints RENAMED — the prefix is the contract
+
+`AQP-FVT|CC_Inject` -> **`AQP-FVT|C_Inject`**. A doubled prefix means a table scan is reachable
+somewhere in the execution tree. The scan is gone, so the name had to stop claiming it.
+`CC_RecomputeMemberCounts` -> `C_RecomputeMemberCounts` for the same reason. **A consumer
+pinning the old string gets `Unknown entrypoint`, which is the intended failure.**
+
+### Entrypoints ADDED (17) — `TS02-C4`, the Elite-Auryn orchestrator
+
+Elite-Auryn movement changes an account's Elite tier, which multiplies every score it has
+allocated. Stage 1 cannot call Stage 2, so the propagation cannot be a hook inside DPTF or
+DALOS — Talos is the only legal place for it. `TS02-C4` holds the Elite twins of every op that
+can move an Elite-Auryn total: `ELITE|C_Transfer`, `C_BulkTransfer`, `C_MultiTransfer`,
+`C_MultiBulkTransfer`, `C_Mint`, `C_Burn`, `C_Wipe`, `C_WipeSlim`, `C_Transmute`,
+`C_ClearDispo`, `C_UpdateEliteAccount`, the five ATS doors (`C_Coil`, `C_Curl`,
+`C_ColdRecovery`, `C_HotRecovery`, `C_DirectRecovery`), and the bare `C_ResettleScores`.
+
+**THE PARTITION IS THE THING A CONSUMER MUST GET RIGHT.** The generic op and its Elite twin
+call the *same unmodified core function* and are separated by an id guard that is an exact
+complement:
+
+| | |
+|---|---|
+| `TS01-C1` / `TS01-C2` generic | refuses when **any** id is an Elite-Auryn variant |
+| `TS02-C4` orchestrated | refuses when **no** id is |
+
+So routing is not optional and not by taste. Three different rules apply: **single-id** ops
+route on the id; **list** ops (`MultiTransfer`, `MultiBulkTransfer`, `BulkTransfer`) route on
+**ANY** element; and the **five ATS ops route on the PAIR, not the token** — the caller names
+an ats-pair and the reward-bearing token is a property of it, so a token-level check reads
+`false` on every coil and routes wrong.
+
+### Previews: 17 exemptions, and they are a DECISION rather than a debt
+
+None of `TS02-C4`'s doors carries an `INFO_` reader, and none will. Each is the exact twin of
+an op that is already previewed, the resettle leg collects **no IGNIS**, and on the common
+path it does no work either — the stored Elite-DEB is read before the move and compared after,
+so a movement that does not cross a tier writes nothing. Owner ruling 2026-12-24: *"The info
+previews are the same for the elite-auryn functions, so they dont need to be built."*
+
+**`.preview` is undefined on all 17 — check it, then read the generic twin's.**
+
+### Partition routes: 34 -> 32, the first time this count has ever FALLEN
+
+`Cp_FvtFixSlice` (a fed slice over the stale-user list) and `CC_Inject` (a cursor whose pager
+walked the same set) are both gone. Their authored analyses moved to `partitionRetired` — the
+reasoning about which parameter is the slice, and why a cursor is not cuttable, is still the
+model for the next Hydra. `MTX-AQP|2|CC_Inject` was removed from `architecturalSuperseded`
+**outright** rather than retired: that list exists only to suppress a derived route for a
+defpact that EXISTS, so an entry for a deleted one suppresses nothing.
+
+`CC_SweepRevokeAnchor` is now the **only** cursor route in the registry.
+
+### Tooltip canon: `same` moved for the first time, and downward
+
+453 of the 470 previewed entrypoints take a different parameter list from their own preview
+(was 457 of 477). The matching count fell 20 -> 17 — the first movement across four releases —
+and it fell by **deletion**, not because any pair began to agree: `DPTF|C_ClearDispoForeign`,
+`CCp_InjectFixChunk` and `CCp_UnstaleAll` were all matching pairs and all three are gone.
+Nothing crossed from `diff` to `same`, which is what would actually contradict the canon's
+claim that the divergence is structural.
+
 ## 2.26.0 — 2026-12-05
 
 **A REGRESSION FIX, and it was mine. `externalCaps` was silently lost for TWO of the four

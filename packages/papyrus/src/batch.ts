@@ -112,7 +112,7 @@ export const QUICK_PREFILTER_NONCE_COUNT = 100;
  * `perNonceGas` field predate the second use case. Owner, 2026-10-23, on why this needed to
  * wait for a second real operation rather than being speculatively generalized up front:
  * "we'll know when we implement those other operations." That operation is now
- * `CC_UnstaleMyScores` (an `fvt-ids:[string]` list, not a nonce list) — see
+ * `C_UnstaleMyScores` (an `fvt-ids:[string]` list, not a nonce list) — see
  * `BatchedUnstaleFlow.tsx`. `T` defaults to `number` so every EXISTING call site (which never
  * wrote `StakeBatchPlan<number>` explicitly) keeps resolving to exactly the same type it
  * always did; nothing about the staking path changed. `perNonceGas` keeps its name rather

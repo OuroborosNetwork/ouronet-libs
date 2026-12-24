@@ -235,10 +235,49 @@ describe("previews", () => {
   //
   // THIS LIST MUST GO BACK TO EMPTY. The fix is a Pact change (write the reader, pair it), not
   // an entry here; the entry only stops the debt being silent in the meantime.
+  //
+  // SEVENTEEN MORE IN 2.27.0 (PureV80), AND THEY ARE A DIFFERENT CASE FROM EVERY ENTRY ABOVE.
+  // `TS02-C4` is the Elite-Auryn orchestrator: each of its `ELITE|C_*` doors is the EXACT twin
+  // of a generic op that already exists and is already previewed -- `ELITE|C_Transfer` against
+  // `DPTF|C_Transfer`, `ELITE|C_Coil` against `ATS|C_Coil`, and so on. The two are partitioned
+  // by an id guard (the generic refuses an Elite-Auryn id, the orchestrated one requires at
+  // least one), and they call the SAME unmodified core function.
+  //
+  // THE PRICE IS IDENTICAL, MEASURED NOT ASSUMED: the resettle leg TS02-C4 adds collects no
+  // IGNIS, and on the common path it is one decimal comparison and no write (the stored
+  // Elite-DEB is read before the move and compared after -- if the tier did not cross, nothing
+  // is written). So the twin's existing preview is the correct quote, and owner ruling
+  // 2026-12-24 was explicit that no new `INFO_` readers are needed for them.
+  //
+  // THEY ARE LISTED RATHER THAN THE ASSERTION BEING RELAXED, for the reason the note above
+  // gives: this test cannot tell "no reader exists" from "the generator cannot see it", so a
+  // relaxed rule would hide the next real gap. A consumer pricing one of these must read the
+  // GENERIC twin's preview; `.preview` is undefined here and must be checked first.
+  //
+  // UNLIKE the entry above, this list is NOT a debt to be paid by writing readers. Adding
+  // seventeen `INFO_` functions that each duplicate an existing one would be seventeen more
+  // things to keep in agreement with a price that is by construction the same.
   const KNOWN_UNPREVIEWABLE: string[] = [
     "TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate",
+    "TS02-C4.ELITE|C_BulkTransfer",
+    "TS02-C4.ELITE|C_Burn",
+    "TS02-C4.ELITE|C_ClearDispo",
+    "TS02-C4.ELITE|C_Coil",
+    "TS02-C4.ELITE|C_ColdRecovery",
+    "TS02-C4.ELITE|C_Curl",
+    "TS02-C4.ELITE|C_DirectRecovery",
+    "TS02-C4.ELITE|C_HotRecovery",
+    "TS02-C4.ELITE|C_Mint",
+    "TS02-C4.ELITE|C_MultiBulkTransfer",
+    "TS02-C4.ELITE|C_MultiTransfer",
+    "TS02-C4.ELITE|C_ResettleScores",
+    "TS02-C4.ELITE|C_Transfer",
+    "TS02-C4.ELITE|C_Transmute",
+    "TS02-C4.ELITE|C_UpdateEliteAccount",
+    "TS02-C4.ELITE|C_Wipe",
+    "TS02-C4.ELITE|C_WipeSlim",
   ];
-  it("every entrypoint has one -- PureV63's IssueScoreFromLatchedTemplate is the only exemption", () => {
+  it("every entrypoint has one -- the latched template, plus TS02-C4's previewed-by-twin doors", () => {
     const without = entrypointKeys().filter(k => !getEntrypoint(k).preview);
     expect(without.sort()).toEqual(KNOWN_UNPREVIEWABLE);
   });

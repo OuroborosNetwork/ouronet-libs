@@ -17,7 +17,7 @@ buildCall("TS01-C1.DPTF|C_Transfer", {
 Note `1` became `1.0`. Pact's decimal lexer rejects a bare integer in a decimal slot, and that
 is the least interesting thing this package stops you getting wrong.
 
-**This build:** 467 entrypoints, 479 previews, surface `a12c1af4b7940237`, generated against mainnet.
+**This build:** 488 entrypoints, 483 previews, surface `13a69c45a3cddecf`, generated against mainnet.
 **Three of the 456 carry no cost preview** — `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and
 `CC_ReopenAgency`, shipped by PureV38 ahead of their `INFO_` readers. Check `.preview` before
 calling it; see the 2.16.0 CHANGELOG. (The two UNITY wraps were on this list until 2.16.0 and
@@ -48,7 +48,7 @@ both classes are impossible.
 
 ## What an entry knows
 
-Nine things, for all 467 entrypoints:
+Nine things, for all 488 entrypoints:
 
 | | |
 |---|---|
@@ -66,11 +66,11 @@ Nine things, for all 467 entrypoints:
 
 | mode | n | meaning |
 |---|---|---|
-| `direct` | 437 | the inputs suffice |
-| `defpact` | 10 | multi-transaction by **continuation** |
-| `indirect-parallel` | 12 | a preflight cut into slices — order-independent, fire together |
+| `direct` | 462 | the inputs suffice |
+| `defpact` | 9 | multi-transaction by **continuation** |
+| `indirect-parallel` | 11 | a preflight cut into slices — order-independent, fire together |
 | `indirect-single` | 5 | one transaction, but a preflight supplies an argument |
-| `indirect-sequential` | 3 | a preflight reports progress; each call advances a **stored cursor** |
+| `indirect-sequential` | 1 | a preflight reports progress; each call advances a **stored cursor** |
 
 The last two both wear the `p` suffix in Pact and **only one is parallel**. Firing a cursor
 pager's pages concurrently races its own counter. `planCall()` says which you have.
@@ -182,7 +182,7 @@ Regenerate upstream with `python3 REPL/tools/_registry.py --probe`, then `npm ru
 ## Ghost values
 
 Every parameter has a worked example. They are keyed by **parameter name**, then by type, then
-derived from the contract's own `defschema` — 467 entrypoints share 2,380 slots but only 297
+derived from the contract's own `defschema` — 488 entrypoints share 2,498 slots but only 297
 distinct names, and four of those cover half of them. Authoring per entrypoint would mean
 writing the same account into 460 `patron` slots by hand.
 

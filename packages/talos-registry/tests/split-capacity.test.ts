@@ -188,21 +188,21 @@ describe("the nonce-bearing bulk transfers cut on both levels too", () => {
 });
 
 describe("a GROUP BOUNDARY is never cut through", () => {
-  const VAC = "TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible";
+  const VAC = "TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible";
   /**
    * THE CONTRAST PARTNER CHANGED, and it had to: `CCp_BatchDrainTrueFungible` was this test's
    * no-boundary half until V18 renamed the drain trio to `AQP-POOL|AAp_BatchDrain*`. This
    * registry indexes the CLIENT bands only, so `getEntrypoint` on the old key now THROWS and
    * both assertions died at resolution rather than on their claim.
    *
-   * `AQP-EVCT|CCp_EvictMultiRewards` is the better partner anyway: it is live, it is the same
+   * `AQP-EVCT|Cp_EvictMultiRewards` is the better partner anyway: it is live, it is the same
    * shape (parallel leg arrays each tagged with a beneficiary), and its authored block states
    * the asymmetry as a decision rather than as an omission — a vacate settles per beneficiary
    * on the RESULTING `UR_AQP|UserUnn`, so splitting one beneficiary's legs settles early;
    * eviction touches no scores and each leg runs a self-collect's own phases against its own
    * lane, so one beneficiary's legs may land in different transactions.
    */
-  const EVC = "TS02-C3.AQP-EVCT|CCp_EvictMultiRewards";
+  const EVC = "TS02-C3.AQP-EVCT|Cp_EvictMultiRewards";
 
   /** `owners` legs, each tagged with a beneficiary. */
   const legs = (benefs: string[]) => ({
@@ -301,8 +301,8 @@ describe("a GROUP BOUNDARY is never cut through", () => {
 });
 
 describe("group boundaries in TWO dimensions, and overflow without an oversized group", () => {
-  const VACN = "TS02-C3.AQP-POOL|CCp_BatchVacateCollectables";   // has an `inner` level
-  const VAC  = "TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible";   // flat
+  const VACN = "TS02-C3.AQP-POOL|Cp_BatchVacateCollectables";   // has an `inner` level
+  const VAC  = "TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible";   // flat
 
   /** nested vacate legs: each owner-leg carries its own nonce list, tagged by beneficiary */
   const nlegs = (spec: Array<[string, number]>) => ({

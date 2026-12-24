@@ -55,7 +55,7 @@ teaches a call shape that will not work.
 
 ## Rule 2 — the arguments belong to the execution, the cost belongs to the preview
 
-**446 of the 466 entrypoints that HAVE a preview take a different parameter list from their own.** Only 20
+**453 of the 470 entrypoints that HAVE a preview take a different parameter list from their own.** Only 17
 match. Different names, different order, different arity.
 
 AND THE EXEMPTION LIST IS NO LONGER EMPTY — it refilled for the THIRD time, on 2026-12-20. Of
@@ -63,7 +63,7 @@ AND THE EXEMPTION LIST IS NO LONGER EMPTY — it refilled for the THIRD time, on
 is on mainnet with no `INFO_` reader. The paragraph below predicted this in those words, so it
 is being honoured rather than rewritten: *an entrypoint can reach mainnet ahead of its reader.*
 
-The counts moved the other way too, in the same round: `TS02-C3.AQP-FVT|CC_InjectCurrent` newly
+The counts moved the other way too, in the same round: `TS02-C3.AQP-FVT|C_InjectCurrent` newly
 PAIRED when PureV72's rename (`INFO_AQP-FVT|LightInject` -> `InjectCurrent`) reached the registry
 — the generator pairs by NAME, so a reader that was live all along only counts once its name
 matches. That single pair is the whole of 445 -> 446; `same` did not move, which is the canon's

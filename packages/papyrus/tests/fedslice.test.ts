@@ -212,9 +212,9 @@ describe("refusals are results, with a sentence", () => {
  */
 describe("the bundled registry's own vacate and eviction judgements", () => {
   const VACATE = [
-    "TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible",
-    "TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible",
-    "TS02-C3.AQP-POOL|CCp_BatchVacateCollectables",
+    "TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible",
+    "TS02-C3.AQP-POOL|Cp_BatchVacateOrtoFungible",
+    "TS02-C3.AQP-POOL|Cp_BatchVacateCollectables",
   ];
   /**
    * THE UNGROUPED HALF CHANGED HANDS, and it had to. This was the drain trio
@@ -223,12 +223,12 @@ describe("the bundled registry's own vacate and eviction judgements", () => {
    * assertion below would have failed on its FIRST line (`carries no partition block`) rather
    * than on its claim. A test that cannot reach its own assertion proves nothing.
    *
-   * `AQP-EVCT|CCp_EvictMultiRewards` is the better partner anyway: it is live, it is the same
+   * `AQP-EVCT|Cp_EvictMultiRewards` is the better partner anyway: it is live, it is the same
    * shape (parallel leg arrays each tagged with a beneficiary), and its authored reason states
    * the asymmetry as a DECISION. The contrast is therefore still exact -- see the note below,
    * which is rewritten for it.
    */
-  const UNGROUPED = ["TS02-C3.AQP-EVCT|CCp_EvictMultiRewards"];
+  const UNGROUPED = ["TS02-C3.AQP-EVCT|Cp_EvictMultiRewards"];
 
   it("reads groupBy off all three vacate blocks, THROUGH the type", () => {
     for (const key of VACATE) {

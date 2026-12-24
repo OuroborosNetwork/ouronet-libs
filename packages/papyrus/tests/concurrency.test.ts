@@ -49,7 +49,7 @@ describe("the registry's partitions, classified", () => {
     //
     // WAS 442/36 AT 2.9.0, and that delta was three losses and one gain rather than drift. V18
     // moved `AQP-POOL|CCp_BatchDrain*` to the admin band, which the registry does not index,
-    // and `AQP-EVCT|CCp_EvictMultiRewards` arrived with a partition block of its own.
+    // and `AQP-EVCT|Cp_EvictMultiRewards` arrived with a partition block of its own.
     //
     // WAS 453/34 AT 2.15.0. PureV38 added three — `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and
     // `CC_ReopenAgency` — and none carries a partition, so the count below is untouched again.
@@ -62,17 +62,17 @@ describe("the registry's partitions, classified", () => {
     // about the wrap pair — and that pair now PAIRS, so they are no longer the exception.
     // See @ouronet/talos-registry 2.16.0's CHANGELOG for both halves.
     //
-    // WAS 456/34 AT 2.16.0. PureV44 added FIVE — `AQP-FVT|CC_LatchFarmTemplate`,
+    // WAS 456/34 AT 2.16.0. PureV44 added FIVE — `AQP-FVT|C_LatchFarmTemplate`,
     // `C_ClearFarmTemplate`, `C_RegisterScoreEntity`, `C_AdmitScoreEntity` and
-    // `CC_RecomputeMemberCounts` — the farm-template surface. Measured, not assumed: all five
+    // `C_RecomputeMemberCounts` — the farm-template surface. Measured, not assumed: all five
     // report `execution.mode: "direct"` and none carries a partition block, so `withPartition`
     // is untouched at 34 and the mapping below needs no new entry.
     //
     // TWO OF THE FIVE ARE `CC_` (heavy) AND STILL CARRY NO PARTITION, which is the same
     // distinction the 2.15.0 note had to make: heaviness is about the gas ONE transaction
-    // reaches, a partition is about a call being CUT INTO several. `CC_LatchFarmTemplate`
+    // reaches, a partition is about a call being CUT INTO several. `C_LatchFarmTemplate`
     // reads the farm's membership to derive its exemplar — heavy — but it is one write and
-    // there is nothing to slice. `CC_RecomputeMemberCounts` is the same shape.
+    // there is nothing to slice. `C_RecomputeMemberCounts` is the same shape.
     //
     // THIS ASSERTION IS WHY PAPYRUS SITS UPSTREAM OF NOTHING AND DOWNSTREAM OF THE REGISTRY.
     // It reads the registry through a workspace SYMLINK, so the data moves the instant the
@@ -109,11 +109,11 @@ describe("the registry's partitions, classified", () => {
     //
     // WAS 466/34 AT 2.25.0. THIS IS THE THIRD CONSECUTIVE PUBLISH IT HAS BLOCKED, and the one
     // the note above predicted in those words: talos-registry 2.26.0 regenerated from the chain
-    // after PureV73/V75 and added ONE -- `TS02-C3.AQP-FVT|CC_InjectCurrent` -- without updating
+    // after PureV73/V75 and added ONE -- `TS02-C3.AQP-FVT|C_InjectCurrent` -- without updating
     // this line in the same commit. The cost landed, again, on a sibling's release: ouronet-core
     // 5.5.0 died here with every one of its own 968 specs green.
     //
-    // MEASURED, not assumed: `CC_InjectCurrent` reports `execution.mode: "direct"` with
+    // MEASURED, not assumed: `C_InjectCurrent` reports `execution.mode: "direct"` with
     // `partition: null`, so `withPartition` stays at 34 and the mapping below needs no new
     // entry. Only the total moves -- the half this file's own note calls the uninteresting one.
     //
@@ -121,8 +121,24 @@ describe("the registry's partitions, classified", () => {
     // its own test asserting this literal matches its registry, so the next regeneration fails
     // in the package that CAUSED it instead of in whichever sibling happens to publish next. A
     // rule that has been ignored three times is not a rule, it is a comment.
-    expect(Object.keys(ENTRYPOINTS).length).toBe(467);
-    expect(withPartition.length).toBe(34);
+    // WAS 478/34 AT 2.26.0. PureV80 is the first deploy to move the PARTITION count, and it
+    // moves it DOWN -- 34 -> 32 -- which is the safe direction and the reason this one does
+    // not need a mapping decision. Both losses are deletions, not reclassifications:
+    // `AQP-FVT|Cp_FvtFixSlice` (a fed slice over the stale-user list) and
+    // `AQP-FVT|CC_Inject` (a cursor whose pager walked the same set). V80 makes a score
+    // INCAPABLE of going stale -- the Elite tier and the aggregate promile are propagated
+    // eagerly by the transaction that moves them -- so there is no set left to traverse and
+    // the surviving `C_Inject` carries no partition at all.
+    //
+    // THE RULE THE NOTE ABOVE STATES IS UNCHANGED AND STILL THE POINT: a partition count that
+    // RISES means a newly partitioned entrypoint needs a real entry in the mapping below. A
+    // count that falls because the entrypoints were deleted needs only that the mapping no
+    // longer names them, which the `no fall-through` case below verifies directly.
+    //
+    // The total moves 478 -> 488: ten net additions, dominated by TS02-C4's seventeen
+    // `ELITE|C_*` doors arriving against the nine inject/unstale entrypoints that left.
+    expect(Object.keys(ENTRYPOINTS).length).toBe(488);
+    expect(withPartition.length).toBe(32);
   });
 
   it("classifies every partitioned entrypoint, with no fall-through to the default", () => {
@@ -150,10 +166,22 @@ describe("the registry's partitions, classified", () => {
       const v = concurrencyOf(partitionOf(key));
       tally.set(v.kind, (tally.get(v.kind) ?? 0) + 1);
     }
-    // 20 list/partition → parallel; 4 reduction + 2 cursor → sequential-free; 8 defpacts.
+    // 19 list/partition → parallel; 4 reduction + 1 cursor → sequential-free; 8 defpacts.
+    //
+    // WAS 20/6/8 AT 2.26.0, and PureV80's two deletions land one in each of the first two:
+    // `AQP-FVT|Cp_FvtFixSlice` was the list/partition (parallel 20 → 19) and
+    // `AQP-FVT|CC_Inject` was one of the two cursors (sequential-free 6 → 5). The defpact
+    // count is untouched -- the SWP eight below are the whole of it and V80 went nowhere near
+    // them.
+    //
+    // THE CURSOR COUNT IS NOW ONE, which is worth noticing rather than just recording: the
+    // `cursor` branch of `concurrencyOf` is exercised by exactly `CC_SweepRevokeAnchor`. If
+    // that one is ever deleted too, this tally stops covering the branch at all while still
+    // passing -- the fall-through case above is what would still catch an unknown shape, but
+    // nothing would catch a cursor being misclassified.
     expect(Object.fromEntries(tally)).toEqual({
-      "parallel": 20,
-      "sequential-free": 6,
+      "parallel": 19,
+      "sequential-free": 5,
       "sequential-constrained": 8,
     });
   });

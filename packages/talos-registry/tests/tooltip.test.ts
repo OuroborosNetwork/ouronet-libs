@@ -220,13 +220,32 @@ describe("TOOLTIP-CANON.md quotes figures that are still true", () => {
     // 440 -> 443 with the three DSA previews that landed in 2.20.0, then 443 -> 445 with the
     // two agency-admin setters in PureV60, then 445 -> 446 on 2026-12-20 when PureV72's rename
     // (`INFO_AQP-FVT|LightInject` -> `InjectCurrent`) reached the registry and paired
-    // `CC_InjectCurrent` -- the generator pairs by NAME, so a reader live all along counts only
-    // once the name matches. `same` has STILL not moved ONCE across any of the three: every new
-    // pair diverges like almost every other one, which is the canon's whole point.
-    expect(diff).toBe(446);
-    expect(same).toBe(20);
-    expect(CANON).toContain("446 of the 466");
-    expect(CANON).toContain("Only 20");
+    // `C_InjectCurrent` -- the generator pairs by NAME, so a reader live all along counts only
+    // once the name matches. Then 446 -> 457 on 2026-12-22, the largest single jump yet:
+    // PureV77 shipped the ELEVEN `INFO_AQP-STAKE|*` readers that PureV76 had left behind, so
+    // eleven entrypoints paired at once.
+    //
+    // `same` has STILL not moved ONCE across any of the four. Every one of the eleven diverges,
+    // and they diverge for the canon's exact reason: an execution takes `executor`/`executee`
+    // while its preview takes `owner-id`/`beneficiary-id`, naming the ROLE rather than the
+    // caller. Eleven new pairs, eleven divergences, zero matches -- which is the strongest
+    // evidence this file has that the divergence is structural and not an accident.
+    // 2.27.0 (PureV80) IS THE FIRST RELEASE IN WHICH `same` HAS EVER MOVED -- 20 -> 17 -- and
+    // it moved DOWNWARD, by deletion rather than by any pair starting to agree. Measured
+    // against the previous artefact rather than inferred: the matching pairs lost are
+    // `DPTF|C_ClearDispoForeign`, `AQP-FVT|CCp_InjectFixChunk` and `AQP-FVT|CCp_UnstaleAll`,
+    // all three deleted outright. (A fourth, `AQP-FVT|CC_RecomputeMemberCounts`, left the set
+    // under its old name and re-entered it as `C_RecomputeMemberCounts` -- a prefix rename, not
+    // a change of agreement, and it is why the loss is three and not four.)
+    //
+    // SO THE CANON'S CLAIM IS UNDAMAGED AND SLIGHTLY STRENGTHENED. It says the divergence is
+    // STRUCTURAL: an execution names the CALLER (`executor`/`executee`) while its preview names
+    // the ROLE (`owner-id`/`beneficiary-id`). Nothing crossed from `diff` to `same`, which is
+    // what would actually contradict it.
+    expect(diff).toBe(453);
+    expect(same).toBe(17);
+    expect(CANON).toContain("453 of the 470");
+    expect(CANON).toContain("Only 17");
   });
 
   it("225 placeholder slots across 147 entrypoints", () => {

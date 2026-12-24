@@ -30,16 +30,18 @@ describe("absence means do not split", () => {
   });
 
   it("the vast majority of the surface is unclassified, which is the safe default", () => {
-    // 24 list routes as of 2.12.0. `splittable` counts LIST routes only -- the architectural
+    // 23 list routes as of 2.27.0. `splittable` counts LIST routes only -- the architectural
     // and cursor routes are real splits a client does not perform by cutting, so they are
     // deliberately not in this number.
     //
-    // WAS 26, and the move is two LOSSES and one GAIN rather than drift. V18 renamed the three
-    // AQP drain slices to `AQP-POOL|AAp_BatchDrain*` -- the admin band, which this registry
-    // does not index -- so they left the surface and their authored blocks moved to
-    // `partitionRetired`. `AQP-EVCT|CCp_EvictMultiRewards` arrived with the same release.
+    // WAS 26 then 24, and every move has been a NAMED cause rather than drift. V18 renamed the
+    // three AQP drain slices to `AQP-POOL|AAp_BatchDrain*` -- the admin band, which this
+    // registry does not index -- so they left the surface and their authored blocks moved to
+    // `partitionRetired`; `AQP-EVCT|Cp_EvictMultiRewards` arrived with the same release.
+    // PureV80 removed one more: `AQP-FVT|Cp_FvtFixSlice` sliced the stale-user list, and a
+    // score can no longer go stale, so the entrypoint and its partition block are both gone.
     const classified = entrypointKeys().filter(k => splitPlan(k).splittable);
-    expect(classified.length).toBe(24);
+    expect(classified.length).toBe(23);
     expect(classified.length).toBeLessThan(entrypointKeys().length / 10);
   });
 });
@@ -180,7 +182,11 @@ describe("every authored claim holds against the signature", () => {
 });
 
 describe("the three kinds, and what each one means a client must DO", () => {
-  const CURSOR = "TS02-C3.AQP-FVT|CC_Inject";
+  // WAS `AQP-FVT|CC_Inject`, deleted in PureV80 -- an inject no longer traverses anything,
+  // because it no longer has to prove every present member is fresh. `CC_SweepRevokeAnchor`
+  // is the surviving cursor route and exercises the identical shape: no list in the
+  // signature, the set living in chain state, a named pager and a named completion signal.
+  const CURSOR = "TS02-C3.AQP-FVT|CC_SweepRevokeAnchor";
   const ARCH   = "TS01-C3.SWP|C_AddLiquidity";
   const LIST   = "TS02-C3.AQP-POOL|CC_UnstakeNonFungibleCollectable";
 
@@ -194,8 +200,8 @@ describe("the three kinds, and what each one means a client must DO", () => {
   it("a CURSOR route names an unbounded pager and its completion signal", () => {
     const p = splitPlan(CURSOR);
     expect(p.kind).toBe("cursor");
-    expect(p.via).toBe("TS02-C3.AQP-FVT|CCp_InjectFixChunk");
-    expect(p.progress).toEqual(["AQP-FVT.URH_FvtStalePresentUsers"]);
+    expect(p.via).toBe("TS02-C3.AQP-FVT|CCp_SweepRecomputeChunk");
+    expect(p.progress).toEqual(["AQP-FVT.UR_FVT|SweepProgress", "AQP-FVT.UR_FVT|SweepActive"]);
     expect(p.axis).toBeNull();
     expect(p.parallel).toBe(false);
     expect(p.warnings.join(" ")).toMatch(/STRICTLY ORDERED/);
@@ -229,12 +235,16 @@ describe("the three kinds, and what each one means a client must DO", () => {
     }
   });
 
-  it("the two AQP defpacts are NOT offered as architectural routes", () => {
-    // They are list-shaped work with a FIXED 2-step tool -- superseded by cursor pagers. A
-    // defpact caps an unbounded workload at its step count, which is the whole reason the
-    // `cursor` kind exists.
-    for (const dp of ["TS02-C3.MTX-AQP|2|CC_Inject",
-                      "TS02-C3.MTX-AQP|2|CC_SweepRevokeAnchor"]) {
+  it("the AQP defpact is NOT offered as an architectural route", () => {
+    // List-shaped work with a FIXED 2-step tool -- superseded by a cursor pager. A defpact
+    // caps an unbounded workload at its step count, which is the whole reason the `cursor`
+    // kind exists.
+    //
+    // WAS TWO. `MTX-AQP|2|CC_Inject` was deleted in PureV80 along with the staleness its
+    // pager traversed, and its `architecturalSuperseded` entry was removed OUTRIGHT rather
+    // than retired: that list exists only to SUPPRESS a derived route for a defpact that
+    // exists, so an entry for a deleted one suppresses nothing.
+    for (const dp of ["TS02-C3.MTX-AQP|2|CC_SweepRevokeAnchor"]) {
       const twin = registry.entrypoints[dp]!.execution.preferInstead!;
       expect(splitPlan(twin).kind, `${twin} must be cursor, not architectural`).toBe("cursor");
       expect(splitPlan(twin).via).not.toBe(dp);
@@ -243,7 +253,7 @@ describe("the three kinds, and what each one means a client must DO", () => {
 
   it("splitCall refuses each non-list kind with the action that kind needs", () => {
     expect(() => splitCall(CURSOR, { amount: 1 }, 2)).toThrow(/CURSOR route and takes no list/);
-    expect(() => splitCall(CURSOR, { amount: 1 }, 2)).toThrow(/CCp_InjectFixChunk/);
+    expect(() => splitCall(CURSOR, { amount: 1 }, 2)).toThrow(/CCp_SweepRecomputeChunk/);
     expect(() => splitCall(ARCH, { amount: 1 }, 2)).toThrow(/ARCHITECTURAL route/);
     expect(() => splitCall(ARCH, { amount: 1 }, 2)).toThrow(/3 ordered phases/);
     expect(() => splitCall("TS01-C1.DPTF|C_Transfer", { amount: 1 }, 2))
