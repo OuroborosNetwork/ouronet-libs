@@ -95,16 +95,14 @@ describe("the README's figures match the snapshot", () => {
   // trusted: every preview-less Elite twin must have a generic whose preview EXISTS, so
   // "read the generic's preview" is advice a consumer can actually follow.
   it("every preview-less ELITE twin has a generic that does carry a preview", () => {
-    const keys = new Set(entrypointKeys());
+    // The LAST pipe segment, not `[1]`: `ATS|HOT-RBT|C_Repurpose` and
+    // `MTX-AQP|2|CC_SweepRevokeAnchor` both carry an extra one, so `[1]` is the category
+    // for those and the action for everything else.
+    const action = (k: string) => (k.split("|").at(-1) ?? "").replace(/OrtoFungible$/, "");
+    const generics = entrypointKeys().filter(g => !g.includes(".ELITE|") && !!getEntrypoint(g).preview);
     const orphans = entrypointKeys()
       .filter(k => k.includes(".ELITE|") && !getEntrypoint(k).preview)
-      .filter(k => {
-        const action = k.split("|")[1].replace(/OrtoFungible$/, "");
-        const generic = [...keys].find(
-          g => !g.includes(".ELITE|") && g.split("|")[1] === action && !!getEntrypoint(g).preview,
-        );
-        return !generic;
-      });
+      .filter(k => !generics.some(g => action(g) === action(k)));
     // C_ResettleScores is the one door that IS the resettle leg, not a twin of anything.
     expect(orphans).toEqual(["TS02-C4.ELITE|C_ResettleScores"]);
   });
