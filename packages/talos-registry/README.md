@@ -17,11 +17,19 @@ buildCall("TS01-C1.DPTF|C_Transfer", {
 Note `1` became `1.0`. Pact's decimal lexer rejects a bare integer in a decimal slot, and that
 is the least interesting thing this package stops you getting wrong.
 
-**This build:** 488 entrypoints, 483 previews, surface `13a69c45a3cddecf`, generated against mainnet.
-**Three of the 456 carry no cost preview** — `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and
-`CC_ReopenAgency`, shipped by PureV38 ahead of their `INFO_` readers. Check `.preview` before
-calling it; see the 2.16.0 CHANGELOG. (The two UNITY wraps were on this list until 2.16.0 and
-pair now — for a reason that was never the chain's: see that CHANGELOG entry.)
+**This build:** 523 entrypoints, 483 previews, surface `593528091bd4f1a9`, generated against mainnet.
+**53 of the 523 carry no cost preview, and 52 of those are the `ELITE|` twins.** Check
+`.preview` before reading it — it is `undefined` on every one of them.
+
+An `ELITE|` twin calls the **same unmodified core** its generic calls and adds a resettle leg
+that collects no IGNIS, so its price is identical to the generic's *by construction*. **Price a
+twin by reading the GENERIC's preview**: strip the `ELITE|` prefix and the ortofungible
+`OrtoFungible` suffix to get the generic key (`TS02-C4.ELITE|C_TransferOrtoFungible` is priced
+by `TS01-C1.DPOF|C_Transfer`'s reader). `ELITE|C_ResettleScores` is the sole twin with no
+generic, because it *is* the resettle leg rather than a twin of anything.
+
+The 53rd is `AQP-FVT|C_IssueScoreFromLatchedTemplate`. The three `AQP-DSA` agency entrypoints
+named here until 2.28.0 **gained their readers** and are no longer on this list.
 Every figure in this file is asserted by `tests/readme.test.ts` against the bundled snapshot, so
 a stale number fails the suite rather than misleading a reader.
 
@@ -48,7 +56,7 @@ both classes are impossible.
 
 ## What an entry knows
 
-Nine things, for all 488 entrypoints:
+Nine things, for all 523 entrypoints:
 
 | | |
 |---|---|
@@ -66,10 +74,10 @@ Nine things, for all 488 entrypoints:
 
 | mode | n | meaning |
 |---|---|---|
-| `direct` | 462 | the inputs suffice |
+| `direct` | 495 | the inputs suffice |
 | `defpact` | 9 | multi-transaction by **continuation** |
-| `indirect-parallel` | 11 | a preflight cut into slices — order-independent, fire together |
-| `indirect-single` | 5 | one transaction, but a preflight supplies an argument |
+| `indirect-parallel` | 12 | a preflight cut into slices — order-independent, fire together |
+| `indirect-single` | 6 | one transaction, but a preflight supplies an argument |
 | `indirect-sequential` | 1 | a preflight reports progress; each call advances a **stored cursor** |
 
 The last two both wear the `p` suffix in Pact and **only one is parallel**. Firing a cursor
@@ -182,7 +190,7 @@ Regenerate upstream with `python3 REPL/tools/_registry.py --probe`, then `npm ru
 ## Ghost values
 
 Every parameter has a worked example. They are keyed by **parameter name**, then by type, then
-derived from the contract's own `defschema` — 488 entrypoints share 2,498 slots but only 297
+derived from the contract's own `defschema` — 523 entrypoints share 2,691 slots but only 297
 distinct names, and four of those cover half of them. Authoring per entrypoint would mean
 writing the same account into 460 `patron` slots by hand.
 

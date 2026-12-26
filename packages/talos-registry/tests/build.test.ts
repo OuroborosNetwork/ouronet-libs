@@ -257,26 +257,94 @@ describe("previews", () => {
   // UNLIKE the entry above, this list is NOT a debt to be paid by writing readers. Adding
   // seventeen `INFO_` functions that each duplicate an existing one would be seventeen more
   // things to keep in agreement with a price that is by construction the same.
+  // GREW 18 -> 53 WITH PureV81, and the growth is checked rather than trusted -- see the
+  // assertion below the list. V81 added 34 orchestrated twins (11 DPOF, 17 VST, 6 ATS) for the
+  // same reason the original seventeen exist: a generic door refuses an Elite-Auryn id and the
+  // `ELITE|` twin accepts one, both calling the SAME unmodified core.
   const KNOWN_UNPREVIEWABLE: string[] = [
     "TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate",
+    "TS02-C4.ELITE|CC_WipeHeavyOrtoFungible",
+    "TS02-C4.ELITE|C_AddQuantityOrtoFungible",
+    "TS02-C4.ELITE|C_Awake",
+    "TS02-C4.ELITE|C_Bless",
+    "TS02-C4.ELITE|C_Brumate",
     "TS02-C4.ELITE|C_BulkTransfer",
+    "TS02-C4.ELITE|C_BulkTransferOrtoFungible",
     "TS02-C4.ELITE|C_Burn",
+    "TS02-C4.ELITE|C_BurnOrtoFungible",
     "TS02-C4.ELITE|C_ClearDispo",
     "TS02-C4.ELITE|C_Coil",
     "TS02-C4.ELITE|C_ColdRecovery",
+    "TS02-C4.ELITE|C_Constrict",
     "TS02-C4.ELITE|C_Curl",
     "TS02-C4.ELITE|C_DirectRecovery",
+    "TS02-C4.ELITE|C_Freeze",
+    "TS02-C4.ELITE|C_Hibernate",
     "TS02-C4.ELITE|C_HotRecovery",
+    "TS02-C4.ELITE|C_KickStart",
+    "TS02-C4.ELITE|C_Merge",
     "TS02-C4.ELITE|C_Mint",
+    "TS02-C4.ELITE|C_MintOrtoFungible",
     "TS02-C4.ELITE|C_MultiBulkTransfer",
     "TS02-C4.ELITE|C_MultiTransfer",
+    "TS02-C4.ELITE|C_RepurposeBlessed",
+    "TS02-C4.ELITE|C_RepurposeFrozen",
+    "TS02-C4.ELITE|C_RepurposeHibernating",
+    "TS02-C4.ELITE|C_RepurposeMerge",
+    "TS02-C4.ELITE|C_RepurposeReserved",
+    "TS02-C4.ELITE|C_RepurposeSleeping",
+    "TS02-C4.ELITE|C_RepurposeSlumber",
+    "TS02-C4.ELITE|C_RepurposeVested",
     "TS02-C4.ELITE|C_ResettleScores",
+    "TS02-C4.ELITE|C_Reverse",
+    "TS02-C4.ELITE|C_Sleep",
+    "TS02-C4.ELITE|C_Slumber",
     "TS02-C4.ELITE|C_Transfer",
+    "TS02-C4.ELITE|C_TransferOrtoFungible",
+    "TS02-C4.ELITE|C_TransmitOrtoFungible",
     "TS02-C4.ELITE|C_Transmute",
+    "TS02-C4.ELITE|C_Unvest",
     "TS02-C4.ELITE|C_UpdateEliteAccount",
+    "TS02-C4.ELITE|C_UpdateEliteAccountSquared",
+    "TS02-C4.ELITE|C_Vest",
+    "TS02-C4.ELITE|C_VestedCoil",
+    "TS02-C4.ELITE|C_VestedCurl",
     "TS02-C4.ELITE|C_Wipe",
+    "TS02-C4.ELITE|C_WipeCleanOrtoFungible",
+    "TS02-C4.ELITE|C_WipePureOrtoFungible",
     "TS02-C4.ELITE|C_WipeSlim",
+    "TS02-C4.ELITE|C_WipeSlimOrtoFungible",
+    "TS02-C4.ELITE|Cp_WipeSliceOrtoFungible",
   ];
+
+  // A LIST IS NOT A REASON, so the list is checked against the reason it stands on. Every
+  // `ELITE|` entry above is excused on the grounds that its GENERIC twin is already previewed
+  // and the price is identical; this asserts exactly that, per entry. An entry added here
+  // without a previewed generic of the same verb now fails -- which is what stops the list
+  // growing into a place to hide a missing reader.
+  //
+  // ONE EXEMPTION, AND IT IS NOT A TWIN OF ANYTHING. `ELITE|C_ResettleScores` IS the resettle
+  // leg rather than an orchestrated copy of a generic op, so there is no generic to quote. It
+  // collects no IGNIS at all, which is why nothing is owed.
+  const RESETTLE_LEG = "TS02-C4.ELITE|C_ResettleScores";
+  it("every unpreviewable ELITE| door has a PREVIEWED generic twin of the same verb", () => {
+    const previewed = entrypointKeys().filter((k) => getEntrypoint(k).preview);
+    const orphans = KNOWN_UNPREVIEWABLE.filter((k) => k.startsWith("TS02-C4.ELITE|"))
+      .filter((k) => k !== RESETTLE_LEG)
+      .filter((k) => {
+        // THE DPOF TWINS CARRY A SUFFIX THEIR GENERIC DOES NOT. `ELITE|C_Transfer` was already
+        // taken by the true-fungible twin, so the ortofungible eleven are
+        // `ELITE|C_TransferOrtoFungible` and so on, against a generic `DPOF|C_Transfer`. Owner
+        // ruling 2026-12-26 chose that spelling for consistency with `AQP-STAKE|C_StakeOrtoFungible`.
+        // Strip it before looking for the twin, or all eleven read as orphans.
+        const verb = k.split("|").pop()!.replace(/OrtoFungible$/, "");
+        return !previewed.some(
+          (p) => !p.startsWith("TS02-C4.ELITE|") && p.split("|").pop() === verb,
+        );
+      });
+    expect(orphans).toEqual([]);
+  });
+
   it("every entrypoint has one -- the latched template, plus TS02-C4's previewed-by-twin doors", () => {
     const without = entrypointKeys().filter(k => !getEntrypoint(k).preview);
     expect(without.sort()).toEqual(KNOWN_UNPREVIEWABLE);

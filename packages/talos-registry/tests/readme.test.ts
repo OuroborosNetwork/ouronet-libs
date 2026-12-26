@@ -76,6 +76,39 @@ describe("the README's figures match the snapshot", () => {
     expect(README).toContain(`${Object.keys(registry.previews).length} previews`);
   });
 
+  // ADDED 2.28.0, AND THE README ALREADY CLAIMED THIS WAS COVERED. The file says
+  // "every figure in this file is asserted by tests/readme.test.ts" -- but the
+  // no-cost-preview claim was NOT among the figures checked, and it rotted exactly the
+  // way the untested ones do: it read "Three of the 456 ... AQP-DSA|CC_IssueAgency,
+  // C_CloseAgency and CC_ReopenAgency" long after all three GAINED their readers, and
+  // through a round that took the real figure from 18 to 53. A reader trusting it would
+  // check `.preview` on three names and skip it on the 52 Elite twins where it is
+  // undefined. A claim of total coverage with a hole in it is worse than no claim.
+  it("quotes how many entrypoints carry NO cost preview", () => {
+    const missing = entrypointKeys().filter(k => !getEntrypoint(k).preview);
+    const twins = missing.filter(k => k.includes(".ELITE|"));
+    expect(README).toContain(`${missing.length} of the ${entrypointKeys().length} carry no cost preview`);
+    expect(README).toContain(`${twins.length} of those are the \`ELITE|\` twins`);
+  });
+
+  // The twin-pricing RULE the README states, asserted against the snapshot rather than
+  // trusted: every preview-less Elite twin must have a generic whose preview EXISTS, so
+  // "read the generic's preview" is advice a consumer can actually follow.
+  it("every preview-less ELITE twin has a generic that does carry a preview", () => {
+    const keys = new Set(entrypointKeys());
+    const orphans = entrypointKeys()
+      .filter(k => k.includes(".ELITE|") && !getEntrypoint(k).preview)
+      .filter(k => {
+        const action = k.split("|")[1].replace(/OrtoFungible$/, "");
+        const generic = [...keys].find(
+          g => !g.includes(".ELITE|") && g.split("|")[1] === action && !!getEntrypoint(g).preview,
+        );
+        return !generic;
+      });
+    // C_ResettleScores is the one door that IS the resettle leg, not a twin of anything.
+    expect(orphans).toEqual(["TS02-C4.ELITE|C_ResettleScores"]);
+  });
+
   it("quotes the surface hash this build was compiled against", () => {
     expect(README).toContain(registry.surfaceHash);
   });

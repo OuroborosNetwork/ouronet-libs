@@ -1,3 +1,69 @@
+## 2.28.0 — 2026-12-26
+
+**PureV81 LANDED AND IT CLOSED THE ELITE PARTITION. Surface `13a69c45a3cddecf` ->
+`593528091bd4f1a9`; 488 -> 523 entrypoints, previews UNCHANGED at 483.**
+
+### What the round did, in one sentence
+
+An operation that moves Elite-Auryn can no longer leave an account's DEB tier and scores
+behind, because the two functions that write a per-account balance now adjust a stored total
+and recompute the tier themselves — so a movement that skipped the update would have to skip
+the balance write, which means it is not a movement.
+
+### Entrypoints ADDED (35) — thirty-four twins plus one repair door
+
+All 35 are `TS02-C4.ELITE|*`, taking the family from 17 doors to **52**. Nothing was removed.
+
+V80 partitioned the **true-fungible** surface only. V81 finished the job:
+
+```
+eleven DPOF doors   C_MintOrtoFungible  C_BurnOrtoFungible  C_TransferOrtoFungible
+                    C_TransmitOrtoFungible  C_BulkTransferOrtoFungible
+                    C_AddQuantityOrtoFungible  C_WipeCleanOrtoFungible
+                    C_WipePureOrtoFungible  C_WipeSlimOrtoFungible
+                    CC_WipeHeavyOrtoFungible  Cp_WipeSliceOrtoFungible
+seventeen VST doors C_Vest  C_Unvest  C_VestedCoil  C_VestedCurl  C_Bless
+                    C_Freeze  C_Merge  C_Reverse  C_Constrict  and the eight
+                    C_Repurpose* doors
+six ATS doors       C_Awake  C_Sleep  C_Slumber  C_Brumate  C_Hibernate  C_KickStart
+one repair door     C_UpdateEliteAccountSquared
+```
+
+The ortofungible half mattered most: it had **no orchestrated twin at all**, and
+`V|ELITEAURYN` exists on chain. The seventeen VST doors were worse than unguarded — they
+wrote a **wrong** tier mid-sequence, `C_Unvest` overstating it, which is an account earning
+above its entitlement.
+
+### PREVIEWS DID NOT MOVE, AND THAT IS DELIBERATE — READ THIS BEFORE PRICING A TWIN
+
+483 previews against 523 entrypoints. An `ELITE|` twin calls the **same unmodified core** its
+generic calls and adds a resettle leg that collects **no IGNIS** — on the common path one
+decimal comparison and no write. So its price is identical to the generic's **by
+construction**, and 52 `INFO_` readers duplicating an existing number would be 52 more things
+that can disagree with a figure incapable of differing.
+
+**A consumer pricing an `ELITE|` twin MUST read the GENERIC twin's preview.** `.preview` is
+`undefined` here and must be checked first. `ELITE|C_ResettleScores` is the one door with no
+generic counterpart, because it *is* the resettle leg rather than a twin of anything.
+
+### The partition count does not move either
+
+`withPartition` stays at **32** while the total grows by 35. A twin is one transaction calling
+an unmodified core; nothing is cut into slices. `concurrency.test.ts` asserts both numbers
+separately for exactly this reason.
+
+### Four defects this round fixed on a live chain
+
+- `ELITE|C_Mint` / `C_Burn` reached **no tier update at all** — their resettle compared the
+  stored row against itself and could never fire. That is the live 474k mint path.
+- `C_Wipe` / `C_WipeSlim` ran the resettle **before** the tier rewrite — the same tautology
+  from the other side.
+- `C_UpdateEliteAccountSquared` **did not exist**, so the two-account *repair* door was itself
+  a way to leave scores stale.
+- Two of four counterpart lists omitted **BLESSING**, so blessing 100 of 1000 read as a total
+  of 900 and the DEB fell with it — on a permissionless op, with nothing having left the
+  account.
+
 ## 2.27.0 — 2026-12-24
 
 **PureV80 LANDED AND IT DELETES A SUBSYSTEM. Surface `7ade8ad0ec6c868b` -> `13a69c45a3cddecf`;

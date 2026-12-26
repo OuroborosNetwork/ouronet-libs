@@ -137,7 +137,18 @@ describe("the registry's partitions, classified", () => {
     //
     // The total moves 478 -> 488: ten net additions, dominated by TS02-C4's seventeen
     // `ELITE|C_*` doors arriving against the nine inject/unstale entrypoints that left.
-    expect(Object.keys(ENTRYPOINTS).length).toBe(488);
+    //
+    // 488 -> 523 WITH PureV81 (sent 2026-12-26): thirty-five more, and all but one are
+    // TS02-C4 twins. V80 partitioned the true-fungible surface only; V81 finished the job --
+    // eleven DPOF doors (the whole ortofungible half of the Elite class had NO orchestrated
+    // twin, and `V|ELITEAURYN` exists on chain), seventeen VST doors, six ATS doors, plus
+    // `ELITE|C_UpdateEliteAccountSquared`.
+    //
+    // THE PARTITION COUNT DOES NOT MOVE, and that is the point of checking it separately: a
+    // twin is not a partitioned entrypoint. Each new door is one transaction that calls the
+    // same unmodified core its generic calls and then resettles -- nothing is cut into slices,
+    // so `withPartition` stays at 32 while the total grows by 35.
+    expect(Object.keys(ENTRYPOINTS).length).toBe(523);
     expect(withPartition.length).toBe(32);
   });
 
