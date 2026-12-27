@@ -17,7 +17,7 @@ buildCall("TS01-C1.DPTF|C_Transfer", {
 Note `1` became `1.0`. Pact's decimal lexer rejects a bare integer in a decimal slot, and that
 is the least interesting thing this package stops you getting wrong.
 
-**This build:** 523 entrypoints, 483 previews, surface `593528091bd4f1a9`, generated against mainnet.
+**This build:** 523 entrypoints, 483 previews, surface `2aa6d6db0914f58b`, generated against mainnet.
 **53 of the 523 carry no cost preview, and 52 of those are the `ELITE|` twins.** Check
 `.preview` before reading it — it is `undefined` on every one of them.
 

@@ -1,3 +1,53 @@
+## 2.29.0 — 2026-12-27
+
+**PureV84 LANDED: ONE DOMINANCE POINT PER FVT, NOT ONE PER MEMBER. Surface
+`593528091bd4f1a9` -> `2aa6d6db0914f58b`; entrypoints UNCHANGED at 523, previews UNCHANGED
+at 483.**
+
+### Nothing you call has changed, and that is the whole report
+
+**The entire diff against 2.28.0 is 300 `moduleHash` fields and the one `surfaceHash` derived
+from them** — every one of them on `TS02-C3`, `TS02-C4` or an `AQP-INFO` preview, the three
+things the round redeployed. Zero parameters, zero arities, zero types, zero prices, zero
+preview pairings, zero sponsorship flags.
+
+Corroborated from the other end rather than asserted: regenerating OuronetUI's execution specs
+against this snapshot produced a **two-line diff**, both lines the surface hash, with 466 specs
+and 57 skipped unchanged.
+
+**So why release it at all.** Because the snapshot's claim is *"this is the callable surface of
+the DEPLOYED contracts"*, and after a deploy that claim is false until it is re-cut. A consumer
+that reads `surfaceHash` to know which chain state it was compiled against would be told the
+wrong one, and `provenance.moduleHash` would name modules that are no longer at those hashes.
+The package exists so a consumer never has to ask the chain; that only works if the artefact is
+kept honest about the chain. A release that buys no behaviour is still the correct release when
+the thing being distributed is a statement of fact.
+
+### What the round changed on chain
+
+The Dominance Point is a property of the whole farm or vault — `XI_DomScalar` derives one `g`
+from the FVT total and writes **that same `g`** into every member's epoch row. But the figure it
+was measured against was the user's worth in **one member**, applied once per member, so a
+holder spread over N members received **N dominance points**.
+
+It was invisible because a single-member FVT cannot distinguish the two readings — the
+per-member figure *is* the FVT-wide figure. Every dominance FVT on chain and in every test had
+exactly one member until `OuroLpFarm` gained its second triplet at lane epoch 18.
+
+The fix is one argument: a new `RPS::URC_UserFvtDominanceFigure(user, pool, fvt)` sums the
+per-member figures, and the collect and preview paths pass it instead. It is **not** on this
+package's surface, because it is an internal reader rather than a Talos entrypoint — which is
+precisely why 523 did not move.
+
+### Modules whose hashes moved
+
+`TS02-C3`, `TS02-C4` (the two Talos modules in the round) and the `AQP-INFO` previews they
+front. `AcquisitionRewardPerShareV19 -> V20` carried eleven sovereign modules with it, but only
+the Talos pair and AQP-INFO appear in this artefact — the rest are not client-facing and the
+registry does not index them.
+
+---
+
 ## 2.28.0 — 2026-12-26
 
 **PureV81 LANDED AND IT CLOSED THE ELITE PARTITION. Surface `13a69c45a3cddecf` ->
