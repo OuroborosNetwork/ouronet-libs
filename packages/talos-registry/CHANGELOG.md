@@ -1,3 +1,109 @@
+## 2.31.0 — 2027-01-01
+
+**PureV89 LANDED: THE STAKE TWIN OF THE MULTI-LEG DOOR, AND THE ICO's FIRST DEADLINE. Surface
+`cfc96d4099a2cee1` -> `9dbf8caae67afbba`; entrypoints 524 -> **525**, previews 485 -> **486**.**
+
+### The one new entrypoint
+
+`TS02-C3.AQP-STAKE|C_StakeTrueFungibleMulti` takes
+`(patron, executor, pool-id, dptf-id, beneficiaries, amounts)` — the last two POSITIONALLY
+ALIGNED lists — and stakes to N beneficiaries in ONE transaction. The contract performs ONE
+custody transfer of the summed total and then credits N times, because the asset moves
+owner -> vault regardless of who earns from it.
+
+**ITS SHAPE IS NOT THE REASSIGN DOOR'S, AND THE DIFFERENCE IS A TRAP.** Six parameters, not
+seven, and slot 1 is `executor` where the reassign door has `owner`:
+
+| | |
+|---|---|
+| reassign | `patron, owner, pool-id, dptf-id, current-beneficiary, new-beneficiaries, amounts` |
+| **stake** | `patron, executor, pool-id, dptf-id, beneficiaries, amounts` |
+
+A consumer that copies its reassign call site and swaps the entrypoint name gets
+`Arguments do not match` — `buildCall` rejects a SUPERSET as well as a missing key, and the
+two produce the SAME message. Build from `EXECUTION_SPECS[entrypoint].params`, never by
+spreading a form.
+
+### There is NO unstake twin, and that is deliberate
+
+An unstake's transfer runs vault -> owner with a per-`(owner, beneficiary)` sufficiency check
+that cannot be collapsed onto a total, so the saving does not exist in that direction. The
+contract omits `direction` from the capability rather than defaulting it.
+
+### The preview diverges from the execution, as 455 of 472 now do
+
+`AQP-INFO.INFO_AQP-STAKE|StakeTrueFungibleMulti` takes
+`(patron, pool-id, owner-id, beneficiaries, dptf-id, amounts)` — the same six slots, REORDERED,
+with the execution naming the CALLER (`executor`) and the preview naming the ROLE (`owner-id`).
+Zipping the two lists positionally passes a pool id where a token id belongs. This is
+`TOOLTIP-CANON.md`'s structural claim almost verbatim; `same` held at 17 for a second
+consecutive round and has never once moved upward.
+
+### 2.30.0 WAS NEVER PUBLISHED, AND THIS RELEASE DOES NOT REUSE ITS NUMBER
+
+2.30.0 carries V88's surface and was built and installed locally into OuronetUI by hand, but
+npm's `latest` is still 2.29.0. Folding V89 into 2.30.0 would have been tempting and wrong: it
+would put TWO DIFFERENT CONTENTS behind one version string, which is the exact fault that cost
+three debugging runs on 2027-01-01 — published 2.29.0 had 523 entrypoints while the source tree
+at 2.29.0 had 524, so no pin could express the difference and nothing downstream could find it
+by inspection. A version that was never published still must not be redefined once anything has
+installed it.
+
+### Contract change with no registry surface: the StoaICO now has a deadline
+
+`STOAICO.A_Stake` refuses past block **1,000,000** (`SALE_CLOSE_HEIGHT`, a `defconst`, not a
+stored field). Collection, unstaking and urSTOA redemption are UNAFFECTED and stay open for
+ever — `wstoa-supply` is 0 and no `A_Inject` has run, so every distribution the sale exists to
+make is still ahead of the close. `A_Stake` is admin-only and carries no registry entrypoint,
+so nothing in this package changes; two new readers exist on chain for clients that want to
+show the state (`UR_SaleCloseHeight`, `URC_SaleIsOpen`).
+
+## 2.30.0 — 2027-01-01
+
+**PureV88 LANDED: A MULTI-LEG BENEFICIARY REASSIGNMENT. Surface `2aa6d6db0914f58b` ->
+`cfc96d4099a2cee1`; entrypoints 523 -> **524**, previews 483 -> **485**.**
+
+### The one new entrypoint, and why a consumer cares
+
+`TS02-C3.AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiaryMulti` takes
+`(patron, owner, pool-id, dptf-id, current-beneficiary, new-beneficiaries, amounts)` — the
+last two POSITIONALLY ALIGNED lists — and reassigns N beneficiaries in ONE transaction. The
+contract vacates the current beneficiary ONCE over the summed total and credits N times, so N
+legs run the 11-phase stake chain N+1 times instead of 2N.
+
+It is a SECOND DOOR, not a replacement: `C_ReassignTrueFungibleStakeBeneficiary` is unchanged
+and still takes the scalar `new-beneficiary` / `amount` pair. A client picks per batch, and the
+multi door is a LOSS at N=1 — its shared settle bundle costs 5,533 gas against the single
+door's 5,137.
+
+### THIS RELEASE IS NOT OPTIONAL FOR ANY CONSUMER THAT CALLS THE NEW DOOR
+
+`buildCall` resolves the entrypoint out of THIS package's bundled `data/registry.json`. A
+consumer pinned to 2.29.0 that names the multi entrypoint gets
+`RegistryError: Unknown entrypoint ... not in surface 2aa6d6db0914f58b` — thrown at the first
+call, after whatever preflight work the consumer has already paid for.
+
+**That is not hypothetical; it happened on 2027-01-01.** OuronetUI wired the packed dispersal,
+regenerated its own `executionSpecs.generated.ts` from the fresh snapshot, and shipped a test
+asserting *"the entrypoint exists in the generated registry specs"* — which was TRUE. It
+resolved `@ouronet/talos-registry` at the published 2.29.0, which did not have it. Two
+artefacts, one of them regenerated and one of them pinned, and an assertion about the first
+read as proof about the second.
+
+**Worse, both artefacts carried the SAME VERSION NUMBER** — the source tree sat at 2.29.0 with
+524 entrypoints in it while published 2.29.0 had 523, so no version pin could express the
+difference and no inspection downstream could find it. This release exists to make that
+difference expressible. Consumers should assert against `buildCall` itself, not against a
+locally generated table; `surfaceHash` is the cheap check if you only want one.
+
+### Also in the snapshot
+
+Nineteen `moduleHash` fields moved — `RPS`, `AQP-FVT`, `AQP-STAKE`, `AQP-VCT`, `MTX-AQP`,
+`AQP-DSA`, `AQP-EVCT`, `AQP-RPSC`, `AQP-INFO`, `TS02-C3`, `TS02-C4`, `AQP-BOOT`, `DSP` — plus
+the two AppReads rebound onto the bumped interfaces. Four interfaces advanced:
+`AcquisitionRewardPerShareV21`, `AcquisitionFarmsVaultsTreasuriesV18`, `AcquisitionStakeV2`,
+`TalosStageTwo_ClientThreeV23`.
+
 ## 2.29.0 — 2026-12-27
 
 **PureV84 LANDED: ONE DOMINANCE POINT PER FVT, NOT ONE PER MEMBER. Surface

@@ -138,6 +138,17 @@ describe("the registry's partitions, classified", () => {
     // The total moves 478 -> 488: ten net additions, dominated by TS02-C4's seventeen
     // `ELITE|C_*` doors arriving against the nine inject/unstale entrypoints that left.
     //
+    // 524 -> 525 WITH PureV89 (sent 2027-01-01, the same day): ONE more --
+    // `TS02-C3.AQP-STAKE|C_StakeTrueFungibleMulti`, the STAKE twin of V88's reassign door. Same
+    // motive and a measured one: V88's 219-leg dispersal landed in FIVE transactions for
+    // 9,351,751 gas against 21,689,760 unpacked, a 56.9% saving, so the same collapse was
+    // applied to staking. It is NOT a partition either -- one transaction, one shared custody
+    // transfer, N credit legs -- so `withPartition` stays at 32 again.
+    //
+    // 523 -> 524 WITH PureV88 (sent 2027-01-01): ONE more --
+    // `TS02-C3.AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiaryMulti`, the many-leg true-fungible
+    // reassignment. It exists because a 219-leg Elite Dispersal took 271 SECONDS to construct as
+    // one transaction per recipient, and construction cost scales with transaction COUNT.
     // 488 -> 523 WITH PureV81 (sent 2026-12-26): thirty-five more, and all but one are
     // TS02-C4 twins. V80 partitioned the true-fungible surface only; V81 finished the job --
     // eleven DPOF doors (the whole ortofungible half of the Elite class had NO orchestrated
@@ -148,7 +159,7 @@ describe("the registry's partitions, classified", () => {
     // twin is not a partitioned entrypoint. Each new door is one transaction that calls the
     // same unmodified core its generic calls and then resettles -- nothing is cut into slices,
     // so `withPartition` stays at 32 while the total grows by 35.
-    expect(Object.keys(ENTRYPOINTS).length).toBe(523);
+    expect(Object.keys(ENTRYPOINTS).length).toBe(525);
     expect(withPartition.length).toBe(32);
   });
 

@@ -242,9 +242,29 @@ describe("TOOLTIP-CANON.md quotes figures that are still true", () => {
     // STRUCTURAL: an execution names the CALLER (`executor`/`executee`) while its preview names
     // the ROLE (`owner-id`/`beneficiary-id`). Nothing crossed from `diff` to `same`, which is
     // what would actually contradict it.
-    expect(diff).toBe(453);
+    //
+    // 453 -> 454 WITH PureV88 (sent 2027-01-01). ONE pair added:
+    // `AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiaryMulti` and its preview. It lands in
+    // `diff`, and for the canon's own structural reason rather than by accident -- the
+    // execution takes `(patron, owner, pool-id, dptf-id, current-beneficiary,
+    // new-beneficiaries, amounts)` while the preview reorders them and leads with `pool-id`.
+    // `same` DID NOT MOVE, which is the figure that would actually contradict the canon if it
+    // ever did.
+    //
+    // 454 -> 455 WITH PureV89 (sent 2027-01-01, the same day). ONE pair added:
+    // `AQP-STAKE|C_StakeTrueFungibleMulti` and its preview -- the stake twin of V88's reassign
+    // door. It lands in `diff`, and this one is the canon's claim almost verbatim: the
+    // execution takes `(patron, executor, pool-id, dptf-id, beneficiaries, amounts)` while the
+    // preview takes `(patron, pool-id, owner-id, beneficiaries, dptf-id, amounts)` -- the SAME
+    // six slots, but the execution names the CALLER (`executor`) where the preview names the
+    // ROLE (`owner-id`), and the remaining four are reordered. A consumer zipping the two lists
+    // positionally would pass a pool id as a token id.
+    //
+    // `same` has now held at 17 across two consecutive rounds and has never once moved upward
+    // in the package's history.
+    expect(diff).toBe(455);
     expect(same).toBe(17);
-    expect(CANON).toContain("453 of the 470");
+    expect(CANON).toContain("455 of the 472");
     expect(CANON).toContain("Only 17");
   });
 

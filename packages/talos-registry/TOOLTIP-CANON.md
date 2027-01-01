@@ -55,7 +55,7 @@ teaches a call shape that will not work.
 
 ## Rule 2 — the arguments belong to the execution, the cost belongs to the preview
 
-**453 of the 470 entrypoints that HAVE a preview take a different parameter list from their own.** Only 17
+**455 of the 472 entrypoints that HAVE a preview take a different parameter list from their own.** Only 17
 match. Different names, different order, different arity.
 
 AND THE EXEMPTION LIST IS NO LONGER EMPTY — it refilled for the THIRD time, on 2026-12-20. Of

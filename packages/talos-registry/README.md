@@ -17,8 +17,8 @@ buildCall("TS01-C1.DPTF|C_Transfer", {
 Note `1` became `1.0`. Pact's decimal lexer rejects a bare integer in a decimal slot, and that
 is the least interesting thing this package stops you getting wrong.
 
-**This build:** 523 entrypoints, 483 previews, surface `2aa6d6db0914f58b`, generated against mainnet.
-**53 of the 523 carry no cost preview, and 52 of those are the `ELITE|` twins.** Check
+**This build:** 525 entrypoints, 486 previews, surface `9dbf8caae67afbba`, generated against mainnet.
+**53 of the 525 carry no cost preview, and 52 of those are the `ELITE|` twins.** Check
 `.preview` before reading it — it is `undefined` on every one of them.
 
 An `ELITE|` twin calls the **same unmodified core** its generic calls and adds a resettle leg
@@ -56,7 +56,7 @@ both classes are impossible.
 
 ## What an entry knows
 
-Nine things, for all 523 entrypoints:
+Nine things, for all 525 entrypoints:
 
 | | |
 |---|---|
@@ -74,7 +74,7 @@ Nine things, for all 523 entrypoints:
 
 | mode | n | meaning |
 |---|---|---|
-| `direct` | 495 | the inputs suffice |
+| `direct` | 497 | the inputs suffice |
 | `defpact` | 9 | multi-transaction by **continuation** |
 | `indirect-parallel` | 12 | a preflight cut into slices — order-independent, fire together |
 | `indirect-single` | 6 | one transaction, but a preflight supplies an argument |
@@ -190,7 +190,7 @@ Regenerate upstream with `python3 REPL/tools/_registry.py --probe`, then `npm ru
 ## Ghost values
 
 Every parameter has a worked example. They are keyed by **parameter name**, then by type, then
-derived from the contract's own `defschema` — 523 entrypoints share 2,691 slots but only 297
+derived from the contract's own `defschema` — 525 entrypoints share 2,704 slots but only 298
 distinct names, and four of those cover half of them. Authoring per entrypoint would mean
 writing the same account into 460 `patron` slots by hand.
 
